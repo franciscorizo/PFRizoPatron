@@ -1,0 +1,8 @@
+{
+  "name": "Placas Rizo",
+  "short_name": "Placas Rizo",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "theme_color": "#2c6449",
+  "background_color": "#f1f2ee",
+  "display": "browser"
+}

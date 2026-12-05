@@ -1,0 +1,58 @@
+(function () {
+  "use strict";
+  var C = window.PLACAS_RIZO;
+
+  // Menú en celular
+  var btn = document.querySelector(".menu-btn");
+  var nav = document.getElementById("nav");
+  if (btn && nav) {
+    btn.addEventListener("click", function () {
+      var abierto = nav.classList.toggle("abierto");
+      btn.setAttribute("aria-expanded", abierto ? "true" : "false");
+    });
+  }
+
+  // Links de WhatsApp: <a data-wa="mensaje">
+  window.linkWhatsApp = function (texto) {
+    return "https://wa.me/" + C.whatsapp + "?text=" + encodeURIComponent(texto);
+  };
+  document.querySelectorAll("[data-wa]").forEach(function (a) {
+    a.href = window.linkWhatsApp(a.getAttribute("data-wa") || "¡Hola Placas Rizo! Quiero consultar por placas antihumedad.");
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+
+  document.querySelectorAll("[data-anio]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+
+  // Formato de números argentinos
+  window.fmt = {
+    num: function (n, dec) { return n.toLocaleString("es-AR", { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }); },
+    plata: function (n) { return "$" + n.toLocaleString("es-AR", { maximumFractionDigits: 0 }); }
+  };
+  window.leerNumero = function (input) {
+    var v = parseFloat(String(input.value).replace(",", "."));
+    return isFinite(v) && v > 0 ? v : 0;
+  };
+
+  // Calculadora rápida (portada)
+  var rapida = document.getElementById("calc-rapida");
+  if (rapida) {
+    var ancho = rapida.querySelector("[name=ancho]");
+    var alto = rapida.querySelector("[name=alto]");
+    var salida = rapida.querySelector("[data-salida]");
+    var link = rapida.querySelector("[data-link]");
+    var base = C.modelos[0];
+    var areaPlaca = (base.ancho / 100) * (base.alto / 100);
+    var calcular = function () {
+      var a = window.leerNumero(ancho), h = window.leerNumero(alto);
+      if (!a || !h) { salida.textContent = "Cargá ancho y alto"; link.href = "/productos.html"; return; }
+      var m2 = a * h;
+      var placas = Math.ceil((m2 / areaPlaca) * (1 + C.desperdicio));
+      salida.textContent = "≈ " + window.fmt.num(placas) + " placas";
+      link.href = "/productos.html?ancho=" + a + "&alto=" + h + "#medir";
+    };
+    ancho.addEventListener("input", calcular);
+    alto.addEventListener("input", calcular);
+    calcular();
+  }
+})();
