@@ -41,16 +41,21 @@
     var alto = rapida.querySelector("[name=alto]");
     var salida = rapida.querySelector("[data-salida]");
     var link = rapida.querySelector("[data-link]");
-    var base = C.modelos[0];
-    var areaPlaca = (base.ancho / 100) * (base.alto / 100);
+    var selModelo = rapida.querySelector("[name=modelo]");
+    selModelo.innerHTML = C.modelos.map(function (m) {
+      return "<option value=\"" + m.id + "\">" + m.nombre + "</option>";
+    }).join("");
+    selModelo.value = "ladrillo";
     var calcular = function () {
+      var m = C.modelos.filter(function (x) { return x.id === selModelo.value; })[0] || C.modelos[0];
+      var areaPlaca = (m.ancho / 100) * (m.alto / 100);
       var a = window.leerNumero(ancho), h = window.leerNumero(alto);
-      if (!a || !h) { salida.textContent = "Cargá ancho y alto"; link.href = "/productos.html"; return; }
-      var m2 = a * h;
-      var placas = Math.ceil((m2 / areaPlaca) * (1 + C.desperdicio));
+      if (!a || !h) { salida.textContent = "Cargá ancho y alto"; link.href = "/productos.html?modelo=" + m.id + "#medir"; return; }
+      var placas = Math.ceil((a * h / areaPlaca) * (1 + C.desperdicio));
       salida.textContent = "≈ " + window.fmt.num(placas) + " placas";
-      link.href = "/productos.html?ancho=" + a + "&alto=" + h + "#medir";
+      link.href = "/productos.html?ancho=" + a + "&alto=" + h + "&modelo=" + m.id + "#medir";
     };
+    selModelo.addEventListener("change", calcular);
     ancho.addEventListener("input", calcular);
     alto.addEventListener("input", calcular);
     calcular();

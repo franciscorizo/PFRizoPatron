@@ -8,7 +8,11 @@
   var CLAVE = "placasrizo-pedido-v1";
 
   var img = function (m) { return "/img/productos/" + m.id + ".webp"; };
-  var medida = function (m) { return m.ancho + " × " + m.alto + " cm"; };
+  // Se muestra lado corto × lado largo, como lo dice el fabricante ("30 × 60 cm").
+  var cm = function (v) { return fmt.num(v, v % 1 ? 1 : 0); };
+  var medida = function (m) {
+    return cm(Math.min(m.ancho, m.alto)) + " × " + cm(Math.max(m.ancho, m.alto)) + " cm";
+  };
   var areaPlaca = function (m) { return (m.ancho / 100) * (m.alto / 100); };
   var precioTxt = function (m) { return typeof m.precio === "number" ? fmt.plata(m.precio) + " c/u" : "Consultar precio"; };
 
@@ -88,7 +92,7 @@
   function dibujar(r) {
     if (!r) return;
     var m = r.m;
-    pared.style.backgroundImage = 'url("' + img(m) + '")';
+    pared.style.backgroundImage = 'url("/img/texturas/' + m.id + '.webp")';
     if (!r.placas) { pared.style.width = "0"; pared.style.height = "0"; persona.style.display = "none"; out.cotaA.textContent = ""; out.cotaH.textContent = ""; return; }
     var cs = getComputedStyle(lienzo);
     var W = lienzo.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);

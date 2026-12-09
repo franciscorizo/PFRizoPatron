@@ -26,9 +26,16 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   `data-anio`, calculadora rápida de la portada. Expone globales `linkWhatsApp`, `fmt`, `leerNumero`.
 - `js/cotizador.js`: solo en `productos.html`. Selector de modelo, cálculo de placas,
   dibujo de la pared y pedido guardado en `localStorage` (clave `placasrizo-pedido-v1`).
-- `css/styles.css`: una sola hoja; variables de diseño en `:root` (`--verde`, `--yeso`, etc.).
+- `css/styles.css`: una sola hoja; variables de diseño en `:root`. Paleta de marca: `--marron` (#2B180C)
+  y `--salvia` (#95BFA4) del sitio original, más `--cobre` (#BD7A50) de los logos. El dueño rechazó la
+  paleta blanco/verde: no volver a ella. Texto blanco nunca sobre salvia ni cobre (no se lee).
+- Logo: SVG de tres cuadrados en cobre con un cuadradito blanco, más "PLACAS RIZO" en Montserrat 600
+  espaciada. Está copiado en el header y el footer de cada página, y también en `favicon.svg`.
 - `img/`: todo en `.webp`. Fotos en dos anchos (`-800`/`-1600`) para `srcset`.
   `img/productos/<id>.webp` debe coincidir con el `id` del modelo en `catalogo.js`.
+  `img/texturas/<id>.webp` es la misma foto recortada a la proporción `ancho:alto` de la placa
+  (480 px de ancho); la usa el dibujo de la pared del cotizador. **Si cambia la medida de un
+  modelo, hay que regenerar su textura** o el dibujo deforma la foto.
 - `contacto.html`: formulario de Netlify Forms (`data-netlify="true"`, honeypot `bot-field`)
   que redirige a `gracias.html`. Solo funciona en Netlify, no en local.
 - `netlify.toml`: redirecciones 301 desde las URLs del sitio viejo (`/pages/*.html`) y headers de caché.
@@ -52,7 +59,7 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   o saca un modelo en `catalogo.js`, actualizarlo.
 - Los datos de contacto (teléfono, dirección) están repetidos en `catalogo.js`, el JSON-LD de
   `index.html`, `contacto.html` y los footers. Cambiarlos en todos lados.
-- **Datos sin confirmar**: medidas 50×50 son provisorias y todos los `precio` están en `null`
+- **Datos sin confirmar**: las medidas están confirmadas salvo Marbella (50×50 provisoria) y todos los `precio` están en `null`
   (muestra "Consultar precio"). Formas de pago y zona de envío tampoco están confirmadas.
   No inventar precios ni condiciones: preguntar al dueño.
 - Si cambia la forma de los datos del pedido en `localStorage`, subir la versión de la clave
