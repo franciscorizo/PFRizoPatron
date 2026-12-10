@@ -4,8 +4,7 @@
   var $ = function (s, ctx) { return (ctx || document).querySelector(s); };
   var porId = {};
   C.modelos.forEach(function (m) { porId[m.id] = m; });
-  var hayPrecios = C.modelos.some(function (m) { return typeof m.precio === "number"; });
-  var CLAVE = "placasrizo-pedido-v1";
+  var CLAVE = "placasrizo-pedido-v2"; // v2: cada línea guarda también los m² a colocar
 
   var img = function (m) { return "/img/productos/" + m.id + ".webp"; };
   // Se muestra lado corto × lado largo, como lo dice el fabricante ("30 × 60 cm").
@@ -14,7 +13,12 @@
     return cm(Math.min(m.ancho, m.alto)) + " × " + cm(Math.max(m.ancho, m.alto)) + " cm";
   };
   var areaPlaca = function (m) { return (m.ancho / 100) * (m.alto / 100); };
-  var precioTxt = function (m) { return typeof m.precio === "number" ? fmt.plata(m.precio) + " c/u" : "Consultar precio"; };
+  var conPrecio = function (m) { return typeof m.precioM2 === "number"; };
+  var precioTxt = function (m) { return conPrecio(m) ? fmt.plata(m.precioM2) + " el m²" : "Consultar precio"; };
+  // Se cobra por m² de placa comprada, con un mínimo de venta por modelo.
+  var m2Placas = function (m, placas) { return placas * areaPlaca(m); };
+  var costoPlacas = function (m, placas) { return Math.max(m2Placas(m, placas), C.minimoM2) * m.precioM2; };
+  var placasMinimas = function (m) { return Math.ceil(C.minimoM2 / areaPlaca(m) - 1e-9); };
 
   /* ---------------- 1. Selector de modelo ---------------- */
   var selector = $("#selector");
@@ -33,16 +37,21 @@
     ancho: $("#ancho"), alto: $("#alto"), aberturas: $("#aberturas"), cantidad: $("#cantidad"),
     bloqueMedidas: $("#bloque-medidas"), bloqueCantidad: $("#bloque-cantidad")
   };
+  var ficha = $("#res-ficha");
   var pared = $("#pared"), lienzo = $("#lienzo"), persona = $("#persona");
   var out = {
-    num: $("#res-num"), det: $("#res-det"), precio: $("#res-precio"),
+    num: $("#res-num"), det: $("#res-det"), precio: $("#res-precio"), precioDet: $("#res-precio-det"),
     nombre: $("#res-modelo"), desc: $("#res-desc"), agregar: $("#agregar"), agregado: $("#agregado"),
     cotaA: $("#cota-ancho"), cotaH: $("#cota-alto"), mayorista: $("#res-mayorista")
   };
 
-  // Precarga desde la URL (?ancho=4&alto=2.5&modelo=ladrillo)
   out.mayorista.textContent = C.mayorista.texto;
+  out.mayorista.href = linkWhatsApp(C.mayorista.mensaje);
+  document.querySelectorAll("[data-precio-colocacion]").forEach(function (el) {
+    el.textContent = "(" + fmt.plata(C.colocacionM2) + " el m²)";
+  });
 
+  // Precarga desde la URL (?ancho=4&alto=2.5&modelo=ladrillo-vista)
   var q = new URLSearchParams(location.search);
   if (q.get("ancho")) f.ancho.value = q.get("ancho");
   if (q.get("alto")) f.alto.value = q.get("alto");
@@ -72,7 +81,17 @@
   window.addEventListener("resize", function () { dibujar(ultimo); });
 
   var ultimo = null;
+  // Si no llega a la venta mínima, se sube a las placas que entran en el mínimo.
   function calcular() {
+    var r = calcularBase();
+    if (r.placas && conPrecio(r.m) && r.placas < placasMinimas(r.m)) {
+      r.minimo = true;
+      r.placas = placasMinimas(r.m);
+      if (estado.modo === "cantidad") r.m2 = r.placas * areaPlaca(r.m);
+    }
+    return r;
+  }
+  function calcularBase() {
     var m = porId[estado.modelo];
     var ap = areaPlaca(m);
     if (estado.modo === "cantidad") {
@@ -114,13 +133,15 @@
     var m = r.m;
     out.nombre.textContent = m.nombre;
     out.desc.textContent = m.descripcion + " Placa de " + medida(m) + ".";
+    ficha.href = "/modelos/" + m.id + ".html";
+    ficha.textContent = "Ver ficha de " + m.nombre;
     dibujar(r);
     out.agregado.textContent = "";
     if (!r.placas) {
       out.num.textContent = "—";
       out.det.textContent = estado.modo === "medidas" ? "Cargá el ancho y el alto de la pared." : "Cargá cuántas placas necesitás.";
       out.precio.textContent = "";
-      out.mayorista.classList.add("oculto");
+      out.precioDet.textContent = "";
       out.agregar.disabled = true;
       return;
     }
@@ -129,23 +150,33 @@
     out.det.textContent = estado.modo === "medidas"
       ? fmt.num(r.m2, 2) + " m² a cubrir + " + Math.round(C.desperdicio * 100) + "% por cortes."
       : "Cubren aproximadamente " + fmt.num(r.m2, 2) + " m².";
-    out.precio.textContent = typeof m.precio === "number" ? "Estimado: " + fmt.plata(r.placas * m.precio) + " (sin envío ni colocación)" : "";
-    out.mayorista.classList.toggle("oculto", r.placas < C.mayorista.desde);
+    if (conPrecio(m)) {
+      var m2c = m2Placas(m, r.placas);
+      out.precio.textContent = "Estimado: " + fmt.plata(costoPlacas(m, r.placas)) + " en placas";
+      out.precioDet.textContent = (r.minimo
+          ? "Venta mínima: " + fmt.num(C.minimoM2) + " m² (" + placasMinimas(m) + " placas). "
+          : fmt.num(m2c, 2) + " m² de placa a " + precioTxt(m) + ". ") +
+        "Colocación opcional: " + fmt.plata(r.m2 * C.colocacionM2) + ". Envío según la zona. Precio de referencia, sujeto a cambios.";
+    } else {
+      out.precio.textContent = "";
+      out.precioDet.textContent = "";
+    }
   }
 
   /* ---------------- 3. Pedido ---------------- */
   var pedido = [];
   try { pedido = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { pedido = []; }
   pedido = pedido.filter(function (l) { return porId[l.id] && l.placas > 0; });
+  pedido.forEach(function (l) { if (typeof l.m2 !== "number") l.m2 = m2Placas(porId[l.id], l.placas); });
 
-  var lineas = $("#lineas"), barra = $("#barra-pedido");
+  var lineas = $("#lineas"), barra = $("#barra-pedido"), form = $("#form-pedido");
 
   out.agregar.addEventListener("click", function () {
     var r = ultimo;
     if (!r || !r.placas) return;
     var existente = pedido.filter(function (l) { return l.id === r.m.id; })[0];
-    if (existente) existente.placas += r.placas;
-    else pedido.push({ id: r.m.id, placas: r.placas });
+    if (existente) { existente.placas += r.placas; existente.m2 += r.m2; }
+    else pedido.push({ id: r.m.id, placas: r.placas, m2: r.m2 });
     guardar();
     out.agregado.textContent = "Agregaste " + fmt.num(r.placas) + " placas " + r.m.nombre + " al pedido.";
   });
@@ -155,14 +186,21 @@
     renderPedido();
   }
 
+  function quiereColocacion() {
+    var c = form.querySelector('[name=extras][value="colocación"]');
+    return !!(c && c.checked);
+  }
   function totales() {
-    var placas = 0, plata = 0, completo = true;
+    var t = { placas: 0, plata: 0, m2: 0, completo: true, colocacion: 0 };
     pedido.forEach(function (l) {
       var m = porId[l.id];
-      placas += l.placas;
-      if (typeof m.precio === "number") plata += l.placas * m.precio; else completo = false;
+      t.placas += l.placas;
+      t.m2 += l.m2;
+      if (conPrecio(m)) t.plata += costoPlacas(m, l.placas); else t.completo = false;
     });
-    return { placas: placas, plata: plata, completo: completo };
+    if (quiereColocacion()) t.colocacion = t.m2 * C.colocacionM2;
+    t.total = t.plata + t.colocacion;
+    return t;
   }
 
   function renderPedido() {
@@ -174,15 +212,20 @@
         var m = porId[l.id];
         return '<li class="linea">' +
           '<img src="' + img(m) + '" alt="" width="56" height="56">' +
-          "<div><b>" + m.nombre + "</b><small>" + medida(m) + (typeof m.precio === "number" ? " | " + fmt.plata(m.precio) + " c/u" : "") + "</small></div>" +
+          "<div><b>" + m.nombre + "</b><small>" + medida(m) + (conPrecio(m) ? " | " + precioTxt(m) + " | ≈ " + fmt.plata(costoPlacas(m, l.placas)) : "") + "</small></div>" +
           '<label class="sr-only" for="q-' + i + '">Cantidad de placas ' + m.nombre + "</label>" +
           '<input type="number" min="1" step="1" inputmode="numeric" id="q-' + i + '" data-i="' + i + '" value="' + l.placas + '">' +
           '<button type="button" class="quitar" data-quitar="' + i + '" aria-label="Quitar ' + m.nombre + ' del pedido">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>' +
           "</li>";
       }).join("") +
-        '<li class="lineas__total"><span>Total</span><span>' + fmt.num(t.placas) + " placas" +
-        (hayPrecios && t.completo ? " | " + fmt.plata(t.plata) : "") + "</span></li>";
+        (t.completo
+          ? '<li class="lineas__sub"><span>Placas (' + fmt.num(t.placas) + ")</span><span>" + fmt.plata(t.plata) + "</span></li>" +
+            (t.colocacion ? '<li class="lineas__sub"><span>Colocación (' + fmt.num(t.m2, 2) + " m²)</span><span>" + fmt.plata(t.colocacion) + "</span></li>" : "") +
+            '<li class="lineas__sub"><span>Envío</span><span>Según la zona</span></li>' +
+            '<li class="lineas__total"><span>Total estimado</span><span>' + fmt.plata(t.total) + "</span></li>" +
+            '<li class="lineas__nota">Precio de referencia, sujeto a cambios. Mismo precio en efectivo y transferencia.</li>'
+          : '<li class="lineas__total"><span>Total</span><span>' + fmt.num(t.placas) + " placas</span></li>");
     }
     var tt = totales();
     $("#btn-wa").disabled = !pedido.length;
@@ -198,7 +241,8 @@
     var i = e.target.getAttribute("data-i");
     if (i === null) return;
     var v = Math.round(leerNumero(e.target));
-    if (v > 0) pedido[i].placas = v; else pedido.splice(i, 1);
+    // Si cambia la cantidad a mano, los m² a colocar cambian en la misma proporción.
+    if (v > 0) { pedido[i].m2 = pedido[i].m2 * v / pedido[i].placas; pedido[i].placas = v; } else pedido.splice(i, 1);
     guardar();
   });
   lineas.addEventListener("click", function (e) {
@@ -209,7 +253,6 @@
   });
 
   /* ---------------- Envío ---------------- */
-  var form = $("#form-pedido");
   function extrasElegidos() {
     return Array.prototype.slice.call(form.querySelectorAll("[name=extras]:checked")).map(function (c) { return c.value; });
   }
@@ -220,9 +263,15 @@
     pedido.forEach(function (l) {
       var m = porId[l.id];
       r.push("• " + m.nombre + ": " + fmt.num(l.placas) + " placas (" + medida(m) + ")" +
-        (typeof m.precio === "number" ? " ≈ " + fmt.plata(l.placas * m.precio) : ""));
+        (conPrecio(m) ? " ≈ " + fmt.plata(costoPlacas(m, l.placas)) : ""));
     });
-    r.push("Total: " + fmt.num(t.placas) + " placas" + (hayPrecios && t.completo ? " ≈ " + fmt.plata(t.plata) : ""));
+    if (t.completo) {
+      r.push("Placas: " + fmt.num(t.placas) + " ≈ " + fmt.plata(t.plata));
+      if (t.colocacion) r.push("Colocación (" + fmt.num(t.m2, 2) + " m²) ≈ " + fmt.plata(t.colocacion));
+      r.push("Total estimado: " + fmt.plata(t.total) + " (sin envío)");
+    } else {
+      r.push("Total: " + fmt.num(t.placas) + " placas");
+    }
     var ex = extrasElegidos();
     if (ex.length) r.push("", "También necesito: " + ex.join(", ") + ".");
     var nombre = form.nombre.value.trim(), loc = form.localidad.value.trim();
@@ -232,7 +281,10 @@
     return r.join("\n");
   }
 
-  form.addEventListener("input", function () { $("#detalle").value = textoPedido(false); });
+  form.addEventListener("input", function (e) {
+    if (e.target.name === "extras") renderPedido();
+    else $("#detalle").value = textoPedido(false);
+  });
 
   $("#btn-wa").addEventListener("click", function () {
     if (!pedido.length) return;

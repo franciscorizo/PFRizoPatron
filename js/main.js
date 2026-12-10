@@ -45,7 +45,7 @@
     selModelo.innerHTML = C.modelos.map(function (m) {
       return "<option value=\"" + m.id + "\">" + m.nombre + "</option>";
     }).join("");
-    selModelo.value = "ladrillo";
+    selModelo.value = "ladrillo-vista";
     var calcular = function () {
       var m = C.modelos.filter(function (x) { return x.id === selModelo.value; })[0] || C.modelos[0];
       var areaPlaca = (m.ancho / 100) * (m.alto / 100);
