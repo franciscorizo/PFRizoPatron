@@ -110,7 +110,7 @@ C.modelos.forEach((m, i) => {
 ${hayPrecio ? `        <div><dt>Colocación</dt><dd>${plata(C.colocacionM2)} el m² (opcional)</dd></div>
 ` : ""}
       </dl>
-${hayPrecio ? `      <p class="chico" style="margin-top:.75rem">Precio por m² de placa, sin colocación. Venta mínima: ${num(C.minimoM2, 0)} m². Mismo precio en efectivo y transferencia. Envío según la zona. Precio de referencia, sujeto a cambios.</p>
+${hayPrecio ? `      <p class="chico" style="margin-top:.75rem">Precio por m² de placa, sin colocación. Venta mínima: ${num(C.minimoM2, 0)} m². Mismo precio en efectivo y transferencia. Envíos a todo el país, con costo según la zona. Precio de referencia, sujeto a cambios.</p>
 ` : ""}      <div class="fila-acciones" style="margin-top:1.5rem">
         <a class="btn btn--primario" href="/productos.html?modelo=${m.id}#medir">Calcular cuántas necesito</a>
         <a class="btn btn--borde" data-wa="¡Hola Placas Rizo! Quiero consultar por la placa ${m.nombre}." href="https://wa.me/${WA}">Consultar por WhatsApp</a>
