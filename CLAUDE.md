@@ -28,8 +28,13 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   y usan `img/og/<id>.jpg` (600×600) como imagen para compartir.
 - `js/main.js`: se carga en todas las páginas. Menú móvil, links `data-wa`, año en
   `data-anio`, calculadora rápida de la portada. Expone globales `linkWhatsApp`, `fmt`, `leerNumero`.
-- `js/cotizador.js`: solo en `productos.html`. Selector de modelo, cálculo de placas,
-  dibujo de la pared y pedido guardado en `localStorage` (clave `placasrizo-pedido-v2`).
+- `js/cotizador.js`: solo en `productos.html`. Cotizador **paso a paso** (1 Modelo → 2 Medidas → 3 Extras →
+  4 Enviar). Cada pared es una línea del pedido; al salir del paso 2 se guarda o se actualiza. Cada paso
+  hace `history.pushState` (`#paso-N`), así la flecha atrás del navegador vuelve un paso. Pedido, paso y
+  extras se guardan en `localStorage` (clave `placasrizo-pedido-v3`). En el celular el dibujo de la pared
+  se mueve dentro del paso 2; en pantallas de 900 px o más va en la columna derecha fija.
+  El público es mayormente de 40 años para arriba: letra de 18 px, campos y botones de 56 px, textos simples.
+  Su CSS es **mobile first** (base = celular, `min-width` para pantallas grandes); el resto del sitio todavía usa `max-width`.
 - `css/styles.css`: una sola hoja; variables de diseño en `:root`. Paleta de marca: `--marron` (#2B180C)
   y `--salvia` (#95BFA4) del sitio original, más `--cobre` (#BD7A50) de los logos. El dueño rechazó la
   paleta blanco/verde: no volver a ella. Texto blanco nunca sobre salvia ni cobre (no se lee).
