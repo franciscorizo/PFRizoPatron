@@ -1,0 +1,32 @@
+# Sitio estático: no hay que compilar nada.
+[build]
+  publish = "."
+  command = ""
+
+# Las URLs del sitio viejo (2022) redirigen a las nuevas para no perder Google.
+[[redirects]]
+  from = "/pages/precios.html"
+  to = "/productos.html"
+  status = 301
+[[redirects]]
+  from = "/pages/beneficios.html"
+  to = "/placas-antihumedad.html"
+  status = 301
+[[redirects]]
+  from = "/pages/sobrenosotros.html"
+  to = "/contacto.html#nosotros"
+  status = 301
+[[redirects]]
+  from = "/pages/contacto.html"
+  to = "/contacto.html"
+  status = 301
+
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
