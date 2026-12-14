@@ -1,6 +1,6 @@
 # Placas Rizo
 
-Sitio web de Placas Rizo, fábrica de placas antihumedad de yeso en Sourigues (Berazategui).
+Sitio web de Placas Rizo, fábrica de placas antihumedad de yeso en Berazategui (calle 137 n.º 1053, entre 10 y 11).
 Es un sitio estático (HTML + CSS + JS vanilla) que muestra el catálogo, cotiza paredes y
 manda los pedidos por WhatsApp. El público es local (Argentina): todos los textos van en
 español rioplatense ("calculá", "pedí", "tenés").
@@ -72,7 +72,7 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   pedido", reseñas): el dueño tiene que confirmarlos.
 - Los datos de contacto (teléfono, dirección) están repetidos en `catalogo.js`, el JSON-LD de
   `index.html`, `contacto.html` y los footers. Cambiarlos en todos lados.
-- **Precios** (confirmados por el dueño el 09/12/2026): `precioM2` por modelo en `catalogo.js` es por m² de placa,
+- **Precios** (actualizados por el dueño el 14/12/2026): `precioM2` por modelo en `catalogo.js` es por m² de placa,
   sin colocación; `colocacionM2` ($10.000) y `minimoM2` (1 m² por modelo). Mismo precio en efectivo y transferencia.
   El envío se cotiza según la zona y el mayorista es solo un link de consulta por WhatsApp. Los precios también están
   escritos a mano en las preguntas de precio de `index.html` y `placas-antihumedad.html` (texto y JSON-LD) y en

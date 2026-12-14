@@ -49,7 +49,7 @@ C.modelos.forEach((m, i) => {
     image: [`${SITIO}/img/og/${m.id}.jpg`],
     brand: { "@type": "Brand", name: "Placas Rizo" },
     category: "Revestimiento antihumedad de yeso",
-    material: "Yeso, marmolina y fibra de vidrio",
+    material: "Yeso cerámico y cemento blanco",
     width: { "@type": "QuantitativeValue", value: m.ancho, unitCode: "CMT" },
     height: { "@type": "QuantitativeValue", value: m.alto, unitCode: "CMT" },
     url
@@ -104,7 +104,7 @@ C.modelos.forEach((m, i) => {
         <div><dt>Medida</dt><dd>${medida(m)}</dd></div>
         <div><dt>Superficie por placa</dt><dd>${num(area, Math.round(area * 10000) % 100 ? 3 : 2)} m²</dd></div>
         <div><dt>Placas por m²</dt><dd>${num(porM2, 1)}</dd></div>
-        <div><dt>Material</dt><dd>Yeso, marmolina y fibra de vidrio</dd></div>
+        <div><dt>Material</dt><dd>Yeso cerámico y cemento blanco</dd></div>
         <div><dt>Terminación</dt><dd>Se puede pintar</dd></div>
         <div><dt>Precio</dt><dd>${precio}</dd></div>
 ${hayPrecio ? `        <div><dt>Colocación</dt><dd>${plata(C.colocacionM2)} el m² (opcional)</dd></div>
