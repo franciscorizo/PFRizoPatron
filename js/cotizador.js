@@ -14,8 +14,10 @@
   var porId = {};
   C.modelos.forEach(function (m) { porId[m.id] = m; });
   // v3: cada línea es una pared con sus medidas; también se guardan paso y extras.
-  var CLAVE = "placasrizo-pedido-v3";
-  var M2_PUERTA = 1.8, M2_VENTANA = 1;
+  var CLAVE = "placasrizo-pedido-v4";
+  // Puertas y ventanas comunes no se descuentan (esas placas van a cortes).
+  // Solo se descuenta un ventanal que ocupe al menos esta parte de la pared.
+  var VENTANAL_MIN = 0.5;
   var TOTAL_PASOS = 4;
 
   /* ---------------- Utilidades ---------------- */
@@ -38,10 +40,11 @@
   var form = $("#form-pedido");
   var selector = $("#selector");
   var f = {
-    ancho: $("#ancho"), alto: $("#alto"), puertas: $("#puertas"), ventanas: $("#ventanas"), cantidad: $("#cantidad"),
+    ancho: $("#ancho"), alto: $("#alto"), vAncho: $("#ventanal-ancho"), vAlto: $("#ventanal-alto"), cantidad: $("#cantidad"),
+    bloqueVentanal: $("#bloque-ventanal"), notaVentanal: $("#ventanal-nota"),
     bloqueMedidas: $("#bloque-medidas"), bloqueCantidad: $("#bloque-cantidad")
   };
-  var pared = $("#pared"), lienzo = $("#lienzo"), persona = $("#persona"), escena = $("#escena");
+  var hueco = $("#hueco"), pared = $("#pared"), lienzo = $("#lienzo"), persona = $("#persona"), escena = $("#escena");
   var out = {
     num: $("#res-num"), nombre: $("#res-modelo"), desc: $("#res-desc"), ficha: $("#res-ficha"), vistaImg: $("#vista-img"),
     vacia: $("#escena-vacia"), cotaA: $("#cota-ancho"), cotaH: $("#cota-alto"), resumen: $("#resumen"), mini: $("#mini"),
@@ -54,7 +57,8 @@
   /* ---------------- Estado ---------------- */
   var est = {
     paso: 1, maxPaso: 1, modelo: C.modelos[0].id, modo: "medidas",
-    pedido: [],      // [{id, placas, m2, modo, ancho, alto, puertas, ventanas, cantidad}]
+    ventanal: false,
+    pedido: [],      // [{id, placas, m2, modo, ancho, alto, ventanal: {ancho, alto, resta} | null, cantidad}]
     actual: null     // índice de la pared que se está editando (null = pared nueva)
   };
 
@@ -77,24 +81,29 @@
   selector.addEventListener("dblclick", function (e) { if (e.target.closest(".opcion")) irA(2); });
 
   /* ---------------- 2. Medidas ---------------- */
-  $$(".modo button").forEach(function (b) {
+  $$("[data-modo]").forEach(function (b) {
     b.addEventListener("click", function () { ponerModo(b.getAttribute("data-modo")); out.error.textContent = ""; actualizar(); });
   });
   function ponerModo(modo) {
     est.modo = modo;
-    $$(".modo button").forEach(function (o) { o.setAttribute("aria-pressed", o.getAttribute("data-modo") === modo ? "true" : "false"); });
+    $$("[data-modo]").forEach(function (o) { o.setAttribute("aria-pressed", o.getAttribute("data-modo") === modo ? "true" : "false"); });
     f.bloqueMedidas.classList.toggle("oculto", modo !== "medidas");
     f.bloqueCantidad.classList.toggle("oculto", modo !== "cantidad");
   }
-  $$("[data-contador]").forEach(function (b) {
+  function ponerVentanal(si) {
+    est.ventanal = !!si;
+    $$("[data-ventanal]").forEach(function (o) { o.setAttribute("aria-pressed", (o.getAttribute("data-ventanal") === "si") === est.ventanal ? "true" : "false"); });
+    f.bloqueVentanal.classList.toggle("oculto", !est.ventanal);
+  }
+  $$("[data-ventanal]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var input = f[b.getAttribute("data-contador")];
-      input.value = Math.max(0, (Math.round(leerNumero(input)) || 0) + (+b.getAttribute("data-paso-n")));
+      ponerVentanal(b.getAttribute("data-ventanal") === "si");
       out.error.textContent = "";
       actualizar();
+      if (est.ventanal) f.vAncho.focus();
     });
   });
-  [f.ancho, f.alto, f.puertas, f.ventanas, f.cantidad].forEach(function (el) {
+  [f.ancho, f.alto, f.vAncho, f.vAlto, f.cantidad].forEach(function (el) {
     el.addEventListener("input", function () { out.error.textContent = ""; actualizar(); });
   });
 
@@ -110,10 +119,19 @@
     }
     var a = leerNumero(f.ancho), h = leerNumero(f.alto);
     if (!a || !h) return { m: m, placas: 0 };
-    var neto = Math.max(0, a * h - leerNumero(f.puertas) * M2_PUERTA - leerNumero(f.ventanas) * M2_VENTANA);
-    if (!neto) return { m: m, placas: 0, sinSuperficie: true };
+    var v = ventanal(a, h);
+    var neto = a * h - (v && v.resta ? v.ancho * v.alto : 0);
+    if (neto <= 0.001) return { m: m, placas: 0, sinSuperficie: true, ventanal: v };
     var placas = Math.ceil((neto / ap) * (1 + C.desperdicio));
-    return { m: m, placas: placas, m2: neto, anchoM: a, altoM: h };
+    return { m: m, placas: placas, m2: neto, anchoM: a, altoM: h, ventanal: v };
+  }
+  // El ventanal se descuenta solo si entra en la pared y ocupa al menos la mitad.
+  function ventanal(a, h) {
+    if (!est.ventanal) return null;
+    var va = leerNumero(f.vAncho), vh = leerNumero(f.vAlto);
+    if (!va || !vh) return null;
+    var entra = va <= a && vh <= h;
+    return { ancho: va, alto: vh, entra: entra, resta: entra && va * vh >= a * h * VENTANAL_MIN };
   }
   // Si no llega a la venta mínima, se sube a las placas que entran en el mínimo.
   function calcular() {
@@ -130,7 +148,7 @@
     return {
       id: r.m.id, placas: r.placas, m2: r.m2, modo: est.modo,
       ancho: leerNumero(f.ancho), alto: leerNumero(f.alto),
-      puertas: Math.round(leerNumero(f.puertas)), ventanas: Math.round(leerNumero(f.ventanas)),
+      ventanal: r.ventanal ? { ancho: r.ventanal.ancho, alto: r.ventanal.alto, resta: r.ventanal.resta } : null,
       cantidad: Math.round(leerNumero(f.cantidad))
     };
   }
@@ -139,12 +157,14 @@
     ponerModo(l.modo || "medidas");
     f.ancho.value = l.ancho || "";
     f.alto.value = l.alto || "";
-    f.puertas.value = l.puertas || 0;
-    f.ventanas.value = l.ventanas || 0;
+    ponerVentanal(!!l.ventanal);
+    f.vAncho.value = l.ventanal ? l.ventanal.ancho : "";
+    f.vAlto.value = l.ventanal ? l.ventanal.alto : "";
     f.cantidad.value = l.cantidad || "";
   }
   function limpiarCampos() {
-    f.ancho.value = ""; f.alto.value = ""; f.puertas.value = 0; f.ventanas.value = 0; f.cantidad.value = "";
+    f.ancho.value = ""; f.alto.value = ""; f.vAncho.value = ""; f.vAlto.value = ""; f.cantidad.value = "";
+    ponerVentanal(false);
   }
   // Guarda la pared actual en el pedido (nueva o editada).
   function confirmarPared() {
@@ -202,6 +222,15 @@
     pared.style.setProperty("--pw", (m.ancho / 100 / r.anchoM * 100) + "%");
     pared.style.setProperty("--ph", (m.alto / 100 / r.altoM * 100) + "%");
     persona.style.height = (1.7 * escala) + "px";
+    var v = r.ventanal;
+    hueco.hidden = !(v && v.entra && est.modo === "medidas");
+    if (!hueco.hidden) {
+      hueco.classList.toggle("no-resta", !v.resta);
+      hueco.style.width = (v.ancho / r.anchoM * 100) + "%";
+      hueco.style.height = (v.alto / r.altoM * 100) + "%";
+      hueco.style.left = ((r.anchoM - v.ancho) / 2 / r.anchoM * 100) + "%";
+      hueco.style.bottom = ((r.altoM - v.alto) / 2 / r.altoM * 100) + "%";
+    }
     out.cotaA.textContent = fmt.num(r.anchoM, 2) + " m";
     out.cotaH.textContent = fmt.num(r.altoM, 2) + " m";
   }
@@ -218,10 +247,20 @@
   function textoPared(l) {
     if (l.modo === "cantidad") return "cantidad de placas indicada";
     var d = metros(l.ancho) + " × " + metros(l.alto) + " m";
-    var ab = [];
-    if (l.puertas) ab.push(l.puertas + (l.puertas === 1 ? " puerta" : " puertas"));
-    if (l.ventanas) ab.push(l.ventanas + (l.ventanas === 1 ? " ventana" : " ventanas"));
-    return d + (ab.length ? " (menos " + ab.join(" y ") + ")" : "");
+    var v = l.ventanal;
+    return d + (v && v.resta ? " (menos un ventanal de " + metros(v.ancho) + " × " + metros(v.alto) + " m)" : "");
+  }
+  function notaVentanal(r) {
+    var v = r.ventanal, n = f.notaVentanal, txt = "";
+    if (est.modo === "medidas" && v) {
+      var mitad = r.anchoM * r.altoM * VENTANAL_MIN;
+      if (!v.entra) txt = "El ventanal no puede ser más grande que la pared.";
+      else if (v.resta) txt = "Descontamos el ventanal: " + fmt.num(v.ancho * v.alto, 2) + " m² menos.";
+      else txt = "Ocupa " + fmt.num(v.ancho * v.alto, 2) + " m², menos de la mitad de la pared (" + fmt.num(mitad, 2) +
+        " m²). No lo descontamos: esas placas se usan para los cortes.";
+    }
+    n.textContent = txt;
+    n.classList.toggle("resta", !!(v && v.resta));
   }
   function filaEntrega() {
     return "<span>" + (retiro() ? "Retiro por la fábrica" : "Envío") + "</span><span>" + (retiro() ? "Sin cargo" : "Según la zona") + "</span>";
@@ -249,6 +288,7 @@
     } else {
       out.num.textContent = "";
     }
+    notaVentanal(r);
     dibujar(r);
     renderResumen();
     renderMini(r);
@@ -346,7 +386,7 @@
     if (r.placas) return true;
     var foco;
     if (est.modo === "cantidad") { out.error.textContent = "Falta la cantidad de placas."; foco = f.cantidad; }
-    else if (r.sinSuperficie) { out.error.textContent = "Las puertas y ventanas ocupan toda la pared. Revisá los números."; foco = f.puertas; }
+    else if (r.sinSuperficie) { out.error.textContent = "El ventanal ocupa toda la pared. Revisá las medidas."; foco = f.vAncho; }
     else if (!leerNumero(f.ancho)) { out.error.textContent = "Falta el ancho de la pared."; foco = f.ancho; }
     else { out.error.textContent = "Falta el alto de la pared."; foco = f.alto; }
     foco.focus();
@@ -492,7 +532,7 @@
   function guardar() {
     var datos = {
       paso: est.paso, maxPaso: est.maxPaso, modelo: est.modelo, modo: est.modo, pedido: est.pedido, actual: est.actual,
-      campos: { ancho: f.ancho.value, alto: f.alto.value, puertas: f.puertas.value, ventanas: f.ventanas.value, cantidad: f.cantidad.value },
+      campos: { ancho: f.ancho.value, alto: f.alto.value, ventanal: est.ventanal, vAncho: f.vAncho.value, vAlto: f.vAlto.value, cantidad: f.cantidad.value },
       extras: { colocacion: valor("colocacion"), materiales: valor("materiales"), entrega: valor("entrega"), localidad: form.localidad.value }
     };
     try { localStorage.setItem(CLAVE, JSON.stringify(datos)); } catch (e) { /* modo privado */ }
@@ -509,8 +549,8 @@
     if (porId[d.modelo]) est.modelo = d.modelo;
     ponerModo(d.modo === "cantidad" ? "cantidad" : "medidas");
     var c = d.campos || {};
-    f.ancho.value = c.ancho || ""; f.alto.value = c.alto || ""; f.puertas.value = c.puertas || 0;
-    f.ventanas.value = c.ventanas || 0; f.cantidad.value = c.cantidad || "";
+    f.ancho.value = c.ancho || ""; f.alto.value = c.alto || ""; f.cantidad.value = c.cantidad || "";
+    ponerVentanal(!!c.ventanal); f.vAncho.value = c.vAncho || ""; f.vAlto.value = c.vAlto || "";
     var x = d.extras || {};
     if (x.colocacion) marcar("colocacion", x.colocacion);
     if (x.materiales) marcar("materiales", x.materiales);

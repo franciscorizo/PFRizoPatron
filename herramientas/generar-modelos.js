@@ -105,12 +105,12 @@ C.modelos.forEach((m, i) => {
         <div><dt>Superficie por placa</dt><dd>${num(area, Math.round(area * 10000) % 100 ? 3 : 2)} m²</dd></div>
         <div><dt>Placas por m²</dt><dd>${num(porM2, 1)}</dd></div>
         <div><dt>Material</dt><dd>Yeso cerámico y cemento blanco</dd></div>
-        <div><dt>Terminación</dt><dd>Se puede pintar</dd></div>
+        <div><dt>Terminación</dt><dd>Se puede pintar. En exterior, con pintura satinada para exterior</dd></div>
         <div><dt>Precio</dt><dd>${precio}</dd></div>
 ${hayPrecio ? `        <div><dt>Colocación</dt><dd>${plata(C.colocacionM2)} el m² (opcional)</dd></div>
 ` : ""}
       </dl>
-${hayPrecio ? `      <p class="chico" style="margin-top:.75rem">Precio por m² de placa, sin colocación. Venta mínima: ${num(C.minimoM2, 0)} m². Mismo precio en efectivo y transferencia. Envíos a todo el país, con costo según la zona. Precio de referencia, sujeto a cambios.</p>
+${hayPrecio ? `      <p class="chico" style="margin-top:.75rem">Precio por m² de placa, sin colocación. Venta mínima: ${num(C.minimoM2, 0)} m². Mismo precio en efectivo y transferencia. Trabajamos en AMBA y enviamos a todo el país, con costo según la zona. Precio de referencia, sujeto a cambios.</p>
 ` : ""}      <div class="fila-acciones" style="margin-top:1.5rem">
         <a class="btn btn--primario" href="/productos.html?modelo=${m.id}#medir">Calcular cuántas necesito</a>
         <a class="btn btn--borde" data-wa="¡Hola Placas Rizo! Quiero consultar por la placa ${m.nombre}." href="https://wa.me/${WA}">Consultar por WhatsApp</a>
@@ -130,7 +130,7 @@ ${hayPrecio ? `      <p class="chico" style="margin-top:.75rem">Precio por m² d
         <ul class="lista-usos">
 ${m.usos.map((u) => `          <li>${u}</li>`).join("\n")}
         </ul>
-        <p>Como todas nuestras placas, la placa ${m.nombre} se puede pintar 24 horas después de colocada y va en interior, exterior o techo, siempre que no esté en contacto directo con agua.</p>
+        <p>Como todas nuestras placas, la placa ${m.nombre} se puede pintar 24 horas después de colocada y va en interior, exterior o techo, siempre que no esté en contacto directo con agua. En exterior hay que pintarla con pintura satinada para exterior.${m.usos.indexOf("Techos") >= 0 ? " En techos lleva estructura tipo durlock: esa colocación no la hacemos, solo vendemos la placa." : ""}</p>
         <a href="/placas-antihumedad.html">Cómo funcionan y cómo se colocan</a>
       </div>
     </div>

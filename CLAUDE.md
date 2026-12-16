@@ -31,7 +31,7 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
 - `js/cotizador.js`: solo en `productos.html`. Cotizador **paso a paso** (1 Modelo → 2 Medidas → 3 Extras →
   4 Enviar). Cada pared es una línea del pedido; al salir del paso 2 se guarda o se actualiza. Cada paso
   hace `history.pushState` (`#paso-N`), así la flecha atrás del navegador vuelve un paso. Pedido, paso y
-  extras se guardan en `localStorage` (clave `placasrizo-pedido-v3`). En el celular el dibujo de la pared
+  extras se guardan en `localStorage` (clave `placasrizo-pedido-v4`). En el celular el dibujo de la pared
   se mueve dentro del paso 2; en pantallas de 900 px o más va en la columna derecha fija.
   El público es mayormente de 40 años para arriba: letra de 18 px, campos y botones de 56 px, textos simples.
   Su CSS es **mobile first** (base = celular, `min-width` para pantallas grandes); el resto del sitio todavía usa `max-width`.

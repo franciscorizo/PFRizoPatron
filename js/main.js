@@ -22,6 +22,13 @@
     a.rel = "noopener";
   });
 
+  // Precio en las tarjetas de modelos: <span data-precio="id-del-modelo">
+  document.querySelectorAll("[data-precio]").forEach(function (el) {
+    var id = el.getAttribute("data-precio");
+    var m = (C.modelos || []).filter(function (x) { return x.id === id; })[0];
+    if (m && m.precioM2) el.innerHTML = "$" + m.precioM2.toLocaleString("es-AR") + " <small>el m²</small>";
+  });
+
   document.querySelectorAll("[data-anio]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
   // Formato de números argentinos

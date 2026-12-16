@@ -213,12 +213,22 @@ textarea { min-height: 120px; resize: vertical; }
 
 /* ---------- Modelos (portada) ---------- */
 .modelos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-.modelo { text-decoration: none; color: inherit; display: block; }
-.modelo__img { aspect-ratio: 1; overflow: hidden; border-radius: var(--r-s); background: var(--salvia-clara); }
+.modelo {
+  text-decoration: none; color: inherit; display: flex; flex-direction: column;
+  background: var(--blanco); border: 2px solid var(--marron); border-radius: var(--r-m); overflow: hidden;
+  box-shadow: 0 4px 0 var(--marron); transition: transform .2s ease, box-shadow .2s ease;
+}
+.modelo:hover, .modelo:focus-visible { transform: translateY(-3px); box-shadow: 0 7px 0 var(--marron); color: inherit; }
+.modelo__img { aspect-ratio: 1; overflow: hidden; background: var(--salvia-clara); border-bottom: 2px solid var(--marron); }
 .modelo__img img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
-.modelo:hover .modelo__img img { transform: scale(1.04); }
-.modelo h3 { margin: .7rem 0 .1rem; }
+.modelo:hover .modelo__img img { transform: scale(1.05); }
+.modelo__cuerpo { padding: .8rem .9rem .9rem; display: flex; flex-direction: column; flex: 1; }
+.modelo h3 { margin: 0 0 .15rem; }
 .modelo p { margin: 0; font-size: .92rem; color: var(--texto-2); }
+.modelo__pie { margin-top: auto; padding-top: .6rem; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.modelo__precio { font-weight: 800; font-size: 1.05rem; }
+.modelo__precio small { font-weight: 500; font-size: .8rem; color: var(--texto-2); }
+.modelo__ver { font-size: .9rem; font-weight: 700; color: var(--cobre-osc); }
 @media (max-width: 760px) { .modelos { grid-template-columns: 1fr 1fr; gap: 1rem; } }
 .fila-acciones { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2.25rem; }
 
@@ -354,15 +364,19 @@ textarea { min-height: 120px; resize: vertical; }
 .coti .unidad input { padding-right: 4.8rem; }
 .coti .unidad::after { font-size: 1rem; }
 .aberturas { border: 0; margin: 0; padding: 1rem; background: rgba(255, 255, 255, .45); border-radius: var(--r-m); }
-.aberturas legend { font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: .75rem; }
-.aberturas legend .ayuda { font-weight: 400; }
-.aberturas .dos { clear: both; }
-.aberturas > .ayuda { margin: .75rem 0 0; font-size: .95rem; }
-.contador { display: grid; grid-template-columns: 52px 1fr 52px; border: 1.5px solid #b3a497; border-radius: var(--r-s); background: var(--blanco); overflow: hidden; }
-.contador button { font: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; border: 0; background: var(--salvia-clara); color: var(--marron); cursor: pointer; min-height: 56px; }
-.contador button:active { background: var(--salvia); }
-.contador input { border: 0 !important; text-align: center; padding: 0; -moz-appearance: textfield; }
-.contador input::-webkit-inner-spin-button, .contador input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.aberturas legend { font-weight: 700; padding: 0; float: left; width: 100%; margin-bottom: .35rem; }
+.aberturas > .ayuda { clear: both; margin: 0 0 .9rem; font-size: .95rem; }
+.aberturas .modo { margin-bottom: 1rem; }
+.ventanal-nota { margin: .25rem 0 0; font-size: .95rem; }
+.ventanal-nota:empty { display: none; }
+.ventanal-nota.resta { color: #1f6b3a; font-weight: 600; }
+.hueco { position: absolute; background: #dbe9f1; box-shadow: inset 0 0 0 2px var(--marron); z-index: 1; }
+.hueco::before, .hueco::after { content: ""; position: absolute; background: var(--marron); }
+.hueco::before { left: 50%; top: 0; bottom: 0; width: 2px; }
+.hueco::after { top: 50%; left: 0; right: 0; height: 2px; }
+.hueco.no-resta { background: transparent; box-shadow: none; outline: 2px dashed var(--marron); }
+.hueco.no-resta::before, .hueco.no-resta::after { display: none; }
+.hueco[hidden] { display: none; }
 .coti__error { color: #9b2c16; font-weight: 700; margin: .75rem 0 0; min-height: 0; }
 .coti__error:empty { display: none; }
 .coti__slot-movil { margin-top: 1.5rem; }
