@@ -54,7 +54,7 @@
   <main id="contenido">
   <section class="cabecera contenedor">
     <h1>Modelos y precios de placas antihumedad</h1>
-    <p class="bajada">Revestimientos de yeso símil piedra, ladrillo y 3D. Desde $13.000 el m². En 4 pasos: elegí el modelo, cargá las medidas de tu pared y te mostramos cuántas placas necesitás y cuánto sale.</p>
+    <p class="bajada">Revestimientos de yeso símil piedra, ladrillo y 3D. Desde $13.000 el m². En 3 pasos: elegí el modelo, cargá las medidas de tu pared y te mostramos cuántas placas necesitás y cuánto sale.</p>
   </section>
 
   <div class="contenedor">
@@ -67,82 +67,104 @@
 
       <nav class="coti__barra" aria-label="Pasos del cotizador">
         <ol>
-          <li><button type="button" data-ir="1"><b>1</b><span>Modelo</span></button></li>
-          <li><button type="button" data-ir="2"><b>2</b><span>Medidas</span></button></li>
-          <li><button type="button" data-ir="3"><b>3</b><span>Extras</span></button></li>
-          <li><button type="button" data-ir="4"><b>4</b><span>Enviar</span></button></li>
+          <li><button type="button" data-ir="1"><b>1</b><span>Modelo y medidas</span></button></li>
+          <li><button type="button" data-ir="2"><b>2</b><span>Extras</span></button></li>
+          <li><button type="button" data-ir="3"><b>3</b><span>Enviar</span></button></li>
         </ol>
       </nav>
 
       <div class="coti__cuerpo">
         <div class="coti__izq">
 
-          <!-- PASO 1 -->
+          <!-- PASO 1: modelo y medidas -->
           <section class="coti__paso" data-paso="1" aria-labelledby="t1">
-            <p class="coti__num">Paso 1 de 4</p>
+            <p class="coti__num">Paso 1 de 3</p>
             <h2 id="t1" tabindex="-1">¿Qué modelo te gusta?</h2>
-            <p class="coti__ayuda">Tocá una placa para elegirla. Al final podés sumar otras paredes u otros modelos.</p>
+            <p class="coti__ayuda">Tocá una placa para elegirla y cargá las medidas de tu pared. Al final podés sumar otras paredes u otros modelos.</p>
             <div class="selector" id="selector" role="radiogroup" aria-labelledby="t1"></div>
-          </section>
+            <p class="coti__error" id="error-modelo" role="alert"></p>
 
-          <!-- PASO 2 -->
-          <section class="coti__paso" data-paso="2" id="medir" aria-labelledby="t2" hidden>
-            <p class="coti__num">Paso 2 de 4</p>
-            <h2 id="t2" tabindex="-1">¿Cuánto mide la pared?</h2>
-            <p class="coti__ayuda" id="t2-modelo"></p>
+            <!-- Panel de medidas: aparece al elegir una placa. En el celular se abre debajo de la
+                 placa elegida; en pantallas grandes va en la columna derecha (lo ubica cotizador.js). -->
+            <div class="panel-medidas" id="medir" role="group" aria-labelledby="t-medidas" hidden>
+              <h3 id="t-medidas" tabindex="-1">¿Cuánto mide la pared?</h3>
+              <p class="coti__ayuda" id="t2-modelo"></p>
 
-            <div class="modo" role="group" aria-label="Cómo querés calcular">
-              <button type="button" data-modo="medidas" aria-pressed="true">Tengo las medidas</button>
-              <button type="button" data-modo="cantidad" aria-pressed="false">Ya sé cuántas placas</button>
-            </div>
-
-            <div id="bloque-medidas" class="coti__campos">
-              <div class="dos">
-                <div class="campo">
-                  <label for="ancho">Ancho de la pared</label>
-                  <div class="unidad" data-u="metros"><input id="ancho" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 4" aria-describedby="error-medidas"></div>
-                </div>
-                <div class="campo">
-                  <label for="alto">Alto de la pared</label>
-                  <div class="unidad" data-u="metros"><input id="alto" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 2,6" aria-describedby="error-medidas"></div>
-                </div>
+              <div class="modo" role="group" aria-label="Cómo querés calcular">
+                <button type="button" data-modo="medidas" aria-pressed="true">Tengo las medidas</button>
+                <button type="button" data-modo="cantidad" aria-pressed="false">Ya sé cuántas placas</button>
               </div>
-              <fieldset class="aberturas">
-                <legend>¿La pared tiene un ventanal grande?</legend>
-                <p class="ayuda">Las puertas y ventanas comunes no se descuentan: esas placas se usan para los cortes. Solo descontamos un ventanal que ocupe la mitad de la pared o más.</p>
-                <div class="modo modo--ventanal" role="group" aria-label="¿Tiene un ventanal grande?">
-                  <button type="button" data-ventanal="no" aria-pressed="true">No</button>
-                  <button type="button" data-ventanal="si" aria-pressed="false">Sí, tiene</button>
-                </div>
-                <div class="dos oculto" id="bloque-ventanal">
+
+              <div id="bloque-medidas" class="coti__campos">
+                <div class="dos">
                   <div class="campo">
-                    <label for="ventanal-ancho">Ancho del ventanal</label>
-                    <div class="unidad" data-u="metros"><input id="ventanal-ancho" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 3"></div>
+                    <label for="ancho">Ancho de la pared</label>
+                    <div class="unidad" data-u="metros"><input id="ancho" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 4" aria-describedby="error-medidas"></div>
                   </div>
                   <div class="campo">
-                    <label for="ventanal-alto">Alto del ventanal</label>
-                    <div class="unidad" data-u="metros"><input id="ventanal-alto" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 2"></div>
+                    <label for="alto">Alto de la pared</label>
+                    <div class="unidad" data-u="metros"><input id="alto" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 2,6" aria-describedby="error-medidas"></div>
                   </div>
                 </div>
-                <p class="ventanal-nota" id="ventanal-nota" aria-live="polite"></p>
-              </fieldset>
-            </div>
+                <fieldset class="aberturas">
+                  <legend>¿La pared tiene un ventanal grande?</legend>
+                  <p class="ayuda">Las puertas y ventanas comunes no se descuentan: esas placas se usan para los cortes.</p>
+                  <div class="modo modo--ventanal" role="group" aria-label="¿Tiene un ventanal grande?">
+                    <button type="button" data-ventanal="no" aria-pressed="true">No</button>
+                    <button type="button" data-ventanal="si" aria-pressed="false">Sí, tiene</button>
+                  </div>
+                  <div class="oculto" id="bloque-ventanal">
+                    <p class="ayuda">Solo descontamos un ventanal que ocupe la mitad de la pared o más.</p>
+                    <div class="dos">
+                    <div class="campo">
+                      <label for="ventanal-ancho">Ancho del ventanal</label>
+                      <div class="unidad" data-u="metros"><input id="ventanal-ancho" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 3"></div>
+                    </div>
+                    <div class="campo">
+                      <label for="ventanal-alto">Alto del ventanal</label>
+                      <div class="unidad" data-u="metros"><input id="ventanal-alto" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ej: 2"></div>
+                    </div>
+                    </div>
+                  </div>
+                  <p class="ventanal-nota" id="ventanal-nota" aria-live="polite"></p>
+                </fieldset>
+              </div>
 
-            <div id="bloque-cantidad" class="coti__campos oculto">
-              <div class="campo">
-                <label for="cantidad">Cantidad de placas</label>
-                <div class="unidad" data-u="placas"><input id="cantidad" type="number" inputmode="numeric" min="1" step="1" placeholder="Ej: 40" aria-describedby="error-medidas"></div>
+              <div id="bloque-cantidad" class="coti__campos oculto">
+                <div class="campo">
+                  <label for="cantidad">Cantidad de placas</label>
+                  <div class="unidad" data-u="placas"><input id="cantidad" type="number" inputmode="numeric" min="1" step="1" placeholder="Ej: 40" aria-describedby="error-medidas"></div>
+                </div>
+              </div>
+
+              <p class="coti__error" id="error-medidas" role="alert"></p>
+              <div class="escena" id="escena">
+                <div class="escena__lienzo" id="lienzo">
+                  <p class="escena__vacia" id="escena-vacia">Cargá las medidas y acá vas a ver cómo queda tu pared.</p>
+                  <div class="pared" id="pared" role="img" aria-label="Vista aproximada de la pared con las placas elegidas">
+                    <span class="pared__cota pared__cota--ancho" id="cota-ancho"></span>
+                    <span class="pared__cota pared__cota--alto" id="cota-alto"></span>
+                    <span class="hueco" id="hueco" hidden></span>
+                    <span class="persona" id="persona" aria-hidden="true">
+                      <svg viewBox="0 0 24 68" fill="currentColor"><circle cx="12" cy="6" r="5.5"/><path d="M5 14h14a3 3 0 0 1 3 3l1 20h-4l-1.5-16V66h-5V40h-1v26h-5V21L5 37H1l1-20a3 3 0 0 1 3-3z"/></svg>
+                    </span>
+                  </div>
+                </div>
+                <p class="escena__nota">Vista aproximada. La silueta mide 1,70 m para que tengas escala.</p>
+                <p class="escena__res" id="res-num" aria-live="polite"></p>
+              </div>
+              <!-- Solo en pantallas grandes: total y Siguiente fijos al pie de la columna derecha -->
+              <div class="panel-medidas__pie">
+                <p class="panel-medidas__total" id="mini-panel" aria-hidden="true"></p>
+                <button type="button" class="btn btn--primario btn--ancho btn--grande" id="seguir-panel">Siguiente: extras →</button>
               </div>
             </div>
-
-            <p class="coti__error" id="error-medidas" role="alert"></p>
-            <div class="coti__slot-movil" id="slot-movil"></div>
           </section>
 
-          <!-- PASO 3 -->
-          <section class="coti__paso" data-paso="3" aria-labelledby="t3" hidden>
-            <p class="coti__num">Paso 3 de 4</p>
-            <h2 id="t3" tabindex="-1">¿Qué más necesitás?</h2>
+          <!-- PASO 2: extras -->
+          <section class="coti__paso" data-paso="2" aria-labelledby="t2" hidden>
+            <p class="coti__num">Paso 2 de 3</p>
+            <h2 id="t2" tabindex="-1">¿Qué más necesitás?</h2>
 
             <fieldset class="pregunta">
               <legend>¿Querés que te las coloquemos?</legend>
@@ -174,10 +196,10 @@
             </div>
           </section>
 
-          <!-- PASO 4 -->
-          <section class="coti__paso" data-paso="4" id="pedido" aria-labelledby="t4" hidden>
-            <p class="coti__num">Paso 4 de 4</p>
-            <h2 id="t4" tabindex="-1">Revisá y enviá tu pedido</h2>
+          <!-- PASO 3: revisar y enviar -->
+          <section class="coti__paso" data-paso="3" id="pedido" aria-labelledby="t3" hidden>
+            <p class="coti__num">Paso 3 de 3</p>
+            <h2 id="t3" tabindex="-1">Revisá y enviá tu pedido</h2>
 
             <ul class="lineas" id="lineas" aria-live="polite"></ul>
             <button type="button" class="btn btn--borde btn--ancho" id="sumar-pared">+ Sumar otra pared u otro modelo</button>
@@ -209,7 +231,8 @@
 
         <!-- Vista previa: columna derecha en pantallas grandes -->
         <aside class="coti__vista" aria-label="Tu pared y tu presupuesto">
-          <div class="vista__modelo">
+          <p class="vista__vacia" id="vista-vacia">Tocá una placa de la izquierda para elegirla. Acá vas a cargar las medidas y ver el precio.</p>
+          <div class="vista__modelo" id="vista-modelo">
             <img id="vista-img" src="/img/productos/laja-serrana.webp" alt="" width="72" height="72">
             <div>
               <b id="res-modelo">Laja Serrana</b>
@@ -217,23 +240,7 @@
               <a class="res-ficha" id="res-ficha" href="/modelos/laja-serrana.html">Ver ficha</a>
             </div>
           </div>
-          <div class="coti__slot-ancho" id="slot-ancho">
-            <div class="escena" id="escena">
-              <div class="escena__lienzo" id="lienzo">
-                <p class="escena__vacia" id="escena-vacia">Cargá las medidas y acá vas a ver cómo queda tu pared.</p>
-                <div class="pared" id="pared" role="img" aria-label="Vista aproximada de la pared con las placas elegidas">
-                  <span class="pared__cota pared__cota--ancho" id="cota-ancho"></span>
-                  <span class="pared__cota pared__cota--alto" id="cota-alto"></span>
-                  <span class="hueco" id="hueco" hidden></span>
-                  <span class="persona" id="persona" aria-hidden="true">
-                    <svg viewBox="0 0 24 68" fill="currentColor"><circle cx="12" cy="6" r="5.5"/><path d="M5 14h14a3 3 0 0 1 3 3l1 20h-4l-1.5-16V66h-5V40h-1v26h-5V21L5 37H1l1-20a3 3 0 0 1 3-3z"/></svg>
-                  </span>
-                </div>
-              </div>
-              <p class="escena__nota">Vista aproximada. La silueta mide 1,70 m para que tengas escala.</p>
-              <p class="escena__res" id="res-num" aria-live="polite"></p>
-            </div>
-          </div>
+          <div class="coti__slot-panel" id="slot-panel"></div>
           <div class="resumen" id="resumen" aria-live="polite"></div>
         </aside>
       </div>

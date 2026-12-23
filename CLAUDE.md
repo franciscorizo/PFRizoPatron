@@ -28,11 +28,13 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   y usan `img/og/<id>.jpg` (600×600) como imagen para compartir.
 - `js/main.js`: se carga en todas las páginas. Menú móvil, links `data-wa`, año en
   `data-anio`, calculadora rápida de la portada. Expone globales `linkWhatsApp`, `fmt`, `leerNumero`.
-- `js/cotizador.js`: solo en `productos.html`. Cotizador **paso a paso** (1 Modelo → 2 Medidas → 3 Extras →
-  4 Enviar). Cada pared es una línea del pedido; al salir del paso 2 se guarda o se actualiza. Cada paso
+- `js/cotizador.js`: solo en `productos.html`. Cotizador **paso a paso** (1 Modelo y medidas → 2 Extras →
+  3 Enviar). No viene ninguna placa elegida: al tocar una se abre el panel de medidas (`#medir`, con el dibujo
+  de la pared). En el celular el panel se inserta en la grilla debajo de la fila de la placa elegida; en
+  pantallas de 900 px o más va en la columna derecha fija, con el total y "Siguiente" fijos al pie.
+  Cada pared es una línea del pedido; al salir del paso 1 se guarda o se actualiza. Cada paso
   hace `history.pushState` (`#paso-N`), así la flecha atrás del navegador vuelve un paso. Pedido, paso y
-  extras se guardan en `localStorage` (clave `placasrizo-pedido-v4`). En el celular el dibujo de la pared
-  se mueve dentro del paso 2; en pantallas de 900 px o más va en la columna derecha fija.
+  extras se guardan en `localStorage` (clave `placasrizo-pedido-v5`).
   El público es mayormente de 40 años para arriba: letra de 18 px, campos y botones de 56 px, textos simples.
   Su CSS es **mobile first** (base = celular, `min-width` para pantallas grandes); el resto del sitio todavía usa `max-width`.
 - `css/styles.css`: una sola hoja; variables de diseño en `:root`. Paleta de marca: `--marron` (#2B180C)

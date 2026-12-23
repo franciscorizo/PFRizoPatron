@@ -322,9 +322,9 @@ textarea { min-height: 120px; resize: vertical; }
 
 /* Barra de pasos */
 .coti__barra { margin: 0 0 1.75rem; }
-.coti__barra ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+.coti__barra ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
 .coti__barra ol::before {
-  content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 21px; height: 3px; background: rgba(43, 24, 12, .2);
+  content: ""; position: absolute; left: 16.67%; right: 16.67%; top: 21px; height: 3px; background: rgba(43, 24, 12, .2);
 }
 .coti__barra li { position: relative; }
 .coti__barra button {
@@ -342,7 +342,7 @@ textarea { min-height: 120px; resize: vertical; }
 .coti__barra .actual span { color: var(--marron); font-weight: 800; }
 .coti__barra button:not(:disabled):hover span { text-decoration: underline; }
 
-/* Paso 1: modelos (2 por fila en el celular) */
+/* Paso 1: modelos (2 por fila en el celular) y panel de medidas */
 .selector { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
 .opcion { position: relative; }
 .opcion input { position: absolute; opacity: 0; inset: 0; }
@@ -363,7 +363,27 @@ textarea { min-height: 120px; resize: vertical; }
 }
 .opcion input:focus-visible + label { outline: 3px solid var(--marron); outline-offset: 2px; }
 
-/* Paso 2: medidas */
+/* Panel de medidas: en el celular se abre debajo de la fila de la placa elegida,
+   con una flechita que apunta a la placa (--flecha la pone cotizador.js). */
+.panel-medidas {
+  grid-column: 1 / -1; position: relative; margin: .4rem 0 .6rem;
+  background: var(--blanco); border: 2px solid var(--marron); border-radius: var(--r-m);
+  padding: 1.25rem 1rem; box-shadow: 0 4px 0 var(--marron);
+}
+.panel-medidas[hidden] { display: none; }
+.panel-medidas::before {
+  content: ""; position: absolute; top: -11px; left: var(--flecha, 50%); width: 20px; height: 20px; margin-left: -10px;
+  background: var(--blanco); border-left: 2px solid var(--marron); border-top: 2px solid var(--marron); transform: rotate(45deg);
+}
+.panel-medidas h3 { font-size: 1.35rem; margin: 0 0 .25rem; outline: none; }
+.panel-medidas .aberturas { background: #f4efe9; }
+.panel-medidas .escena { margin-top: 1.25rem; }
+.panel-medidas__pie { display: none; }
+#bloque-ventanal > .ayuda { margin: 0 0 .75rem; font-size: .95rem; }
+.selector > .coti__error { grid-column: 1 / -1; }
+#error-modelo { margin-bottom: .75rem; }
+
+/* Medidas */
 .modo { display: grid; grid-template-columns: 1fr 1fr; background: rgba(43, 24, 12, .12); border-radius: 14px; padding: 4px; margin-bottom: 1.5rem; }
 .modo button {
   font: inherit; font-size: 1rem; font-weight: 600; border: 0; background: none; padding: .6rem .5rem; border-radius: 11px;
@@ -390,7 +410,6 @@ textarea { min-height: 120px; resize: vertical; }
 .hueco[hidden] { display: none; }
 .coti__error { color: #9b2c16; font-weight: 700; margin: .75rem 0 0; min-height: 0; }
 .coti__error:empty { display: none; }
-.coti__slot-movil { margin-top: 1.5rem; }
 
 /* Dibujo de la pared */
 .escena { background: var(--blanco); border-radius: var(--r-m); padding: 1rem; border: 1px solid var(--linea); }
@@ -481,6 +500,11 @@ textarea { min-height: 120px; resize: vertical; }
 
 /* Vista previa (columna derecha): oculta en el celular */
 .coti__vista { display: none; }
+.vista__vacia {
+  margin: 0; padding: 2rem 1.5rem; text-align: center; color: var(--texto-2);
+  border: 2px dashed rgba(43, 24, 12, .3); border-radius: var(--r-m); background: rgba(255, 255, 255, .35);
+}
+.vista__vacia[hidden], .vista__modelo[hidden] { display: none; }
 .vista__modelo { display: grid; grid-template-columns: 72px 1fr; gap: .9rem; align-items: center; margin-bottom: 1rem; }
 .vista__modelo img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
 .vista__modelo b { display: block; font-size: 1.2rem; line-height: 1.2; }
@@ -492,7 +516,7 @@ textarea { min-height: 120px; resize: vertical; }
 .resumen li small { color: var(--texto-2); font-size: .9rem; }
 .resumen__total { display: flex; justify-content: space-between; align-items: baseline; margin: .75rem 0 0; font-weight: 700; }
 .resumen__total b { font-size: 1.6rem; font-variation-settings: "wdth" 118; }
-.coti[data-paso-actual="4"] .resumen { display: none; }
+.coti[data-paso-actual="3"] .resumen { display: none; }
 .resumen__nota, .resumen__vacio { font-size: .9rem; color: var(--texto-2); margin: .5rem 0 0; }
 
 /* En el celular el WhatsApp flotante taparía la barra de navegación */
@@ -508,9 +532,25 @@ textarea { min-height: 120px; resize: vertical; }
 /* ---------- Pantallas grandes: dos columnas ---------- */
 @media (min-width: 900px) {
   .coti__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
-  .coti__vista { display: block; position: sticky; top: 92px; }
-  .coti__slot-movil { display: none; }
-  .escena__lienzo { height: 260px; }
+  /* La columna derecha queda fija al bajar; si no entra en la pantalla, se desplaza adentro. */
+  .coti__vista {
+    display: block; position: sticky; top: 92px; max-height: calc(100vh - 108px); overflow-y: auto; /* top = TOPE_VISTA en cotizador.js */
+    overscroll-behavior: contain; padding: 4px 6px 0 4px; margin: -4px -6px 0 -4px;
+  }
+  .coti__vista .panel-medidas { margin: 0; }
+  .coti__vista .panel-medidas::before { display: none; }
+  .coti__vista #t2-modelo { display: none; }
+  .coti__vista .panel-medidas h3 { margin-bottom: 1rem; }
+  /* Total y Siguiente siempre a la vista, al pie de la columna */
+  .panel-medidas__pie {
+    display: block; position: sticky; bottom: 0; z-index: 2; margin: 1rem -1rem -1.25rem; padding: .85rem 1rem 1rem;
+    background: var(--blanco); border-top: 1px solid var(--linea); border-radius: 0 0 var(--r-m) var(--r-m);
+    box-shadow: 0 -8px 16px -12px rgba(43, 24, 12, .35);
+  }
+  .panel-medidas__total { margin: 0 0 .6rem; text-align: center; font-size: 1.05rem; }
+  .panel-medidas__total:empty { display: none; }
+  .coti[data-paso-actual="1"] .coti__nav { display: none; }
+  .escena__lienzo { height: 220px; }
   .selector { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   .coti__nav {
     position: static; margin: 2rem 0 0; padding: 0; background: none; color: inherit; box-shadow: none;

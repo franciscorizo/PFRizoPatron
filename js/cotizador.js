@@ -1,7 +1,9 @@
 /*
   COTIZADOR PASO A PASO (solo productos.html)
-  1 Modelo → 2 Medidas → 3 Extras → 4 Revisar y enviar.
-  - Cada pared es una línea del pedido. Al salir del paso 2 la pared actual se guarda
+  1 Modelo y medidas → 2 Extras → 3 Revisar y enviar.
+  - Al tocar una placa se abre el panel de medidas: en el celular, debajo de la fila de la
+    placa elegida; en pantallas grandes, en la columna derecha. Sin placa elegida no aparece.
+  - Cada pared es una línea del pedido. Al salir del paso 1 la pared actual se guarda
     (o se actualiza, si se volvió a editarla).
   - La flecha "atrás" del navegador vuelve al paso anterior (history.pushState).
   - El progreso se guarda en localStorage para retomar donde se dejó.
@@ -13,12 +15,13 @@
   var $$ = function (s, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(s)); };
   var porId = {};
   C.modelos.forEach(function (m) { porId[m.id] = m; });
-  // v3: cada línea es una pared con sus medidas; también se guardan paso y extras.
-  var CLAVE = "placasrizo-pedido-v4";
+  // v5: 3 pasos (modelo y medidas juntos). Cada línea es una pared; también se guardan paso y extras.
+  var CLAVE = "placasrizo-pedido-v5";
   // Puertas y ventanas comunes no se descuentan (esas placas van a cortes).
   // Solo se descuenta un ventanal que ocupe al menos esta parte de la pared.
   var VENTANAL_MIN = 0.5;
-  var TOTAL_PASOS = 4;
+  var TOTAL_PASOS = 3;
+  var TOPE_VISTA = 92;   // igual al "top" de .coti__vista en styles.css
 
   /* ---------------- Utilidades ---------------- */
   var img = function (m) { return "/img/productos/" + m.id + ".webp"; };
@@ -45,18 +48,20 @@
     bloqueMedidas: $("#bloque-medidas"), bloqueCantidad: $("#bloque-cantidad")
   };
   var hueco = $("#hueco"), pared = $("#pared"), lienzo = $("#lienzo"), persona = $("#persona"), escena = $("#escena");
+  var panel = $("#medir"), slotPanel = $("#slot-panel"), vista = $(".coti__vista");
+  var vistaVacia = $("#vista-vacia"), vistaModelo = $("#vista-modelo"), errorModelo = $("#error-modelo");
   var out = {
     num: $("#res-num"), nombre: $("#res-modelo"), desc: $("#res-desc"), ficha: $("#res-ficha"), vistaImg: $("#vista-img"),
     vacia: $("#escena-vacia"), cotaA: $("#cota-ancho"), cotaH: $("#cota-alto"), resumen: $("#resumen"), mini: $("#mini"),
-    error: $("#error-medidas"), t2modelo: $("#t2-modelo"), lineas: $("#lineas"), msg: $("#form-msg")
+    error: $("#error-medidas"), miniPanel: $("#mini-panel"), t2modelo: $("#t2-modelo"), lineas: $("#lineas"), msg: $("#form-msg")
   };
-  var btn = { volver: $("#volver"), siguiente: $("#siguiente"), wa: $("#btn-wa"), form: $("#btn-form"), sumar: $("#sumar-pared") };
+  var btn = { volver: $("#volver"), siguiente: $("#siguiente"), seguir: $("#seguir-panel"), wa: $("#btn-wa"), form: $("#btn-form"), sumar: $("#sumar-pared") };
   var pasos = $$(".coti__paso");
   var botonesBarra = $$(".coti__barra [data-ir]");
 
   /* ---------------- Estado ---------------- */
   var est = {
-    paso: 1, maxPaso: 1, modelo: C.modelos[0].id, modo: "medidas",
+    paso: 1, maxPaso: 1, modelo: null, modo: "medidas",   // modelo: null hasta que toquen una placa
     ventanal: false,
     pedido: [],      // [{id, placas, m2, modo, ancho, alto, ventanal: {ancho, alto, resta} | null, cantidad}]
     actual: null     // índice de la pared que se está editando (null = pared nueva)
@@ -75,12 +80,47 @@
   selector.addEventListener("change", function (e) {
     if (e.target.name !== "modelo") return;
     est.modelo = e.target.value;
+    errorModelo.textContent = "";
     actualizar();
+    verPanel();
   });
-  // Doble toque sobre una tarjeta: elegir y avanzar.
-  selector.addEventListener("dblclick", function (e) { if (e.target.closest(".opcion")) irA(2); });
 
-  /* ---------------- 2. Medidas ---------------- */
+  /* ---------------- Panel de medidas ---------------- */
+  // Celular: el panel va dentro de la grilla, justo después de la última placa de la fila elegida.
+  // Pantallas grandes: en la columna derecha. Solo se mueve si cambia de lugar (si no, se perdería
+  // el foco del campo y se cerraría el teclado del celular).
+  function ubicarPanel() {
+    panel.hidden = !est.modelo || est.paso !== 1;
+    if (panel.hidden) return;
+    if (movil.matches) {
+      var opciones = $$(".opcion", selector);
+      var i = opciones.indexOf($("#m-" + est.modelo).parentNode);
+      var cols = getComputedStyle(selector).gridTemplateColumns.split(" ").length || 1;
+      var ultima = opciones[Math.min(Math.floor(i / cols) * cols + cols - 1, opciones.length - 1)];
+      if (ultima.nextSibling !== panel) selector.insertBefore(panel, ultima.nextSibling);
+      panel.style.setProperty("--flecha", ((i % cols) + 0.5) / cols * 100 + "%");
+    } else if (panel.parentNode !== slotPanel) {
+      slotPanel.appendChild(panel);
+    }
+  }
+  // Después de elegir una placa: en el celular, bajar hasta la placa con el panel abierto abajo;
+  // en pantallas grandes, bajar lo justo para que la columna derecha quede fija (así el total y
+  // Siguiente quedan a la vista) y mostrar el panel desde arriba.
+  function verPanel() {
+    if (panel.hidden) return;
+    var suave = sinMovimiento.matches ? "auto" : "smooth";
+    if (movil.matches) {
+      var tarjeta = $("#m-" + est.modelo).parentNode;
+      window.scrollTo({ top: tarjeta.getBoundingClientRect().top + window.pageYOffset - 84, behavior: suave });
+    } else {
+      vista.scrollTop = 0;
+      var arriba = $(".coti__cuerpo").getBoundingClientRect().top - TOPE_VISTA;
+      if (arriba > 0) window.scrollTo({ top: window.pageYOffset + arriba, behavior: suave });
+    }
+  }
+  btn.seguir.addEventListener("click", function () { irA(2); });
+
+  /* ---------------- Medidas ---------------- */
   $$("[data-modo]").forEach(function (b) {
     b.addEventListener("click", function () { ponerModo(b.getAttribute("data-modo")); out.error.textContent = ""; actualizar(); });
   });
@@ -109,6 +149,7 @@
 
   function calcularBase() {
     var m = porId[est.modelo];
+    if (!m) return { m: null, placas: 0 };
     var ap = areaPlaca(m);
     if (est.modo === "cantidad") {
       var n = Math.round(leerNumero(f.cantidad));
@@ -186,7 +227,7 @@
     return lista;
   }
 
-  /* ---------------- 3. Extras ---------------- */
+  /* ---------------- Extras ---------------- */
   function valor(nombre) { var c = form.querySelector("[name=" + nombre + "]:checked"); return c ? c.value : ""; }
   var retiro = function () { return valor("entrega") === "retiro por la fábrica"; };
   $("#precio-colocacion").textContent = fmt.plata(C.colocacionM2) + " el m²";
@@ -207,7 +248,7 @@
   /* ---------------- Dibujo de la pared ---------------- */
   var ultimo = null;
   function dibujar(r) {
-    if (!r) return;
+    if (!r || !r.m) return;
     var m = r.m;
     pared.style.backgroundImage = 'url("/img/texturas/' + m.id + '.webp")';
     out.vacia.hidden = !!r.placas;
@@ -234,14 +275,10 @@
     out.cotaA.textContent = fmt.num(r.anchoM, 2) + " m";
     out.cotaH.textContent = fmt.num(r.altoM, 2) + " m";
   }
-  // En el celular el dibujo va dentro del paso 2; en pantallas grandes, en la columna derecha.
-  function ubicarEscena() {
-    var destino = movil.matches ? $("#slot-movil") : $("#slot-ancho");
-    if (escena.parentNode !== destino) destino.appendChild(escena);
-    dibujar(ultimo);
-  }
-  if (movil.addEventListener) movil.addEventListener("change", ubicarEscena); else movil.addListener(ubicarEscena);
-  window.addEventListener("resize", function () { dibujar(ultimo); });
+  // El dibujo va dentro del panel de medidas, así que se mueve con él.
+  function reubicar() { ubicarPanel(); dibujar(ultimo); }
+  if (movil.addEventListener) movil.addEventListener("change", reubicar); else movil.addListener(reubicar);
+  window.addEventListener("resize", reubicar);
 
   /* ---------------- Render general ---------------- */
   function textoPared(l) {
@@ -270,16 +307,19 @@
     var r = calcular();
     ultimo = r;
     var m = r.m;
-    var radio = $("#m-" + m.id);
-    if (radio && !radio.checked) radio.checked = true;
-
-    out.nombre.textContent = m.nombre;
-    out.desc.textContent = medida(m) + " · " + precioTxt(m);
-    out.vistaImg.src = img(m);
-    out.vistaImg.alt = "Placa " + m.nombre;
-    out.ficha.href = "/modelos/" + m.id + ".html";
-    out.ficha.textContent = "Ver ficha de " + m.nombre;
-    out.t2modelo.textContent = "Modelo elegido: " + m.nombre + " (" + medida(m) + ").";
+    $$("[name=modelo]", selector).forEach(function (radio) { radio.checked = !!m && radio.value === m.id; });
+    vistaVacia.hidden = !!m || est.paso !== 1;
+    vistaModelo.hidden = !m;
+    if (m) {
+      out.nombre.textContent = m.nombre;
+      out.desc.textContent = medida(m) + " · " + precioTxt(m);
+      out.vistaImg.src = img(m);
+      out.vistaImg.alt = "Placa " + m.nombre;
+      out.ficha.href = "/modelos/" + m.id + ".html";
+      out.ficha.textContent = "Ver ficha de " + m.nombre;
+      out.t2modelo.textContent = "Placa elegida: " + m.nombre + " (" + medida(m) + ", " + precioTxt(m) + ").";
+    }
+    ubicarPanel();
 
     if (r.placas) {
       out.num.textContent = "Necesitás " + fmt.num(r.placas) + " placas" +
@@ -318,11 +358,13 @@
   function renderMini(r) {
     var lista = lineasEfectivas();
     var t = totales(lista);
-    if (est.paso === 1 || !lista.length) {
-      out.mini.innerHTML = "<b>" + esc(r.m.nombre) + "</b> · " + precioTxt(r.m);
-      return;
+    if (!lista.length) {
+      out.mini.innerHTML = r.m ? "<b>" + esc(r.m.nombre) + "</b> · " + precioTxt(r.m) : "Elegí una placa para empezar";
+    } else {
+      out.mini.innerHTML = "<b>" + fmt.num(t.placas) + " placas</b>" + (t.completo ? " · Total <b>" + fmt.plata(t.total) + "</b>" : "");
     }
-    out.mini.innerHTML = "<b>" + fmt.num(t.placas) + " placas</b>" + (t.completo ? " · Total <b>" + fmt.plata(t.total) + "</b>" : "");
+    // Pie del panel en pantallas grandes: solo cuando ya hay medidas cargadas.
+    out.miniPanel.innerHTML = r.placas ? out.mini.innerHTML : "";
   }
 
   function renderPedido() {
@@ -361,7 +403,7 @@
     if (ed) {
       est.actual = +ed.getAttribute("data-editar");
       cargarCampos(est.pedido[est.actual]);
-      irA(2);
+      irA(1, { alPanel: true });
     } else if (qu) {
       var i = +qu.getAttribute("data-quitar");
       est.pedido.splice(i, 1);
@@ -374,6 +416,7 @@
 
   btn.sumar.addEventListener("click", function () {
     est.actual = null;
+    est.modelo = null;   // pared nueva: que vuelvan a elegir la placa
     limpiarCampos();
     out.msg.textContent = "";
     out.msg.className = "";
@@ -384,6 +427,12 @@
   function validarMedidas() {
     var r = calcular();
     if (r.placas) return true;
+    if (!r.m) {
+      errorModelo.textContent = "Elegí una placa para seguir.";
+      $("#t1").focus();
+      $("#t1").scrollIntoView({ block: "start", behavior: sinMovimiento.matches ? "auto" : "smooth" });
+      return false;
+    }
     var foco;
     if (est.modo === "cantidad") { out.error.textContent = "Falta la cantidad de placas."; foco = f.cantidad; }
     else if (r.sinSuperficie) { out.error.textContent = "El ventanal ocupa toda la pared. Revisá las medidas."; foco = f.vAncho; }
@@ -396,9 +445,8 @@
   function irA(n, opciones) {
     opciones = opciones || {};
     n = Math.max(1, Math.min(TOTAL_PASOS, n));
-    // Al pasar de las medidas en adelante, la pared actual tiene que estar completa.
-    if (n >= 3 && est.paso <= 2 && !confirmarPared() && !est.pedido.length) {
-      if (est.paso !== 2) mostrar(2, opciones);
+    // Al salir del paso 1, la pared actual tiene que estar completa (salvo que ya haya otras en el pedido).
+    if (n >= 2 && est.paso === 1 && !confirmarPared() && !est.pedido.length) {
       validarMedidas();
       return;
     }
@@ -419,19 +467,22 @@
       var k = +b.getAttribute("data-ir");
       b.parentNode.className = k === n ? "actual" : (k < n ? "hecho" : "");
       if (k === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-      b.disabled = k > est.maxPaso && !(k >= 3 && est.pedido.length);
+      b.disabled = k > est.maxPaso && !(k >= 2 && est.pedido.length);
     });
     btn.volver.hidden = n === 1;
     btn.siguiente.hidden = n === TOTAL_PASOS;
-    btn.siguiente.textContent = n === 3 ? "Ver resumen →" : "Siguiente →";
+    btn.siguiente.textContent = n === 1 ? "Siguiente: extras →" : "Ver resumen →";
     form.setAttribute("data-paso-actual", n);
     if (!opciones.desdeHistorial) {
       if (opciones.reemplazar) history.replaceState({ paso: n }, "", urlPaso(n));
       else history.pushState({ paso: n }, "", urlPaso(n));
     }
     actualizar();
-    if (n === 4) renderPedido();
-    if (!opciones.sinScroll) {
+    if (n === TOTAL_PASOS) renderPedido();
+    if (opciones.alPanel && movil.matches && !panel.hidden) {
+      verPanel();
+      $("#t-medidas").focus({ preventScroll: true });
+    } else if (!opciones.sinScroll) {
       form.scrollIntoView({ block: "start", behavior: sinMovimiento.matches ? "auto" : "smooth" });
       var h = $("#t" + n);
       if (h) h.focus({ preventScroll: true });
@@ -479,7 +530,7 @@
   form.addEventListener("change", function (e) {
     if (["colocacion", "materiales", "entrega"].indexOf(e.target.name) >= 0) {
       actualizar();
-      if (est.paso === 4) renderPedido();
+      if (est.paso === TOTAL_PASOS) renderPedido();
     }
   });
   form.addEventListener("input", function (e) {
@@ -500,7 +551,7 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    // Enter en un campo de los pasos 1 a 3 = Siguiente.
+    // Enter en un campo de los pasos anteriores al último = Siguiente.
     if (est.paso < TOTAL_PASOS) { irA(est.paso + 1); return; }
     if (!est.pedido.length) return;
     if (!form.telefono.value.trim()) {
@@ -562,21 +613,24 @@
 
   /* ---------------- Arranque ---------------- */
   var inicio = retomar();
-  // Links con medidas o modelo (?ancho=4&alto=2.5&modelo=ladrillo-vista#medir): pared nueva, directo al paso 2.
+  // Links con medidas o modelo (?ancho=4&alto=2.5&modelo=ladrillo-vista#medir): pared nueva,
+  // paso 1 con la placa elegida y el panel de medidas a la vista.
   var q = new URLSearchParams(location.search);
   var conDatos = q.get("ancho") || q.get("alto") || q.get("modelo");
+  var alPanel = false;
   if (conDatos || location.hash === "#medir") {
     if (conDatos) { est.actual = null; limpiarCampos(); ponerModo("medidas"); }
     if (q.get("ancho")) f.ancho.value = q.get("ancho");
     if (q.get("alto")) f.alto.value = q.get("alto");
     if (q.get("modelo") && porId[q.get("modelo")]) est.modelo = q.get("modelo");
-    inicio = 2;
+    inicio = 1;
+    alPanel = true;
   } else {
     var mh = /#paso-(\d)/.exec(location.hash);
     if (mh) inicio = +mh[1];
   }
-  if (inicio >= 3 && !est.pedido.length) inicio = 2;
+  inicio = Math.max(1, Math.min(TOTAL_PASOS, inicio));
+  if (inicio >= 2 && !est.pedido.length) inicio = 1;
   est.maxPaso = Math.max(est.maxPaso, inicio);
-  ubicarEscena();
-  mostrar(inicio, { reemplazar: true, sinScroll: inicio === 1 && !location.hash });
+  mostrar(inicio, { reemplazar: true, sinScroll: inicio === 1 && !location.hash, alPanel: alPanel });
 })();
