@@ -113,7 +113,7 @@ ${hayPrecio ? `        <div><dt>Colocación</dt><dd>${plata(C.colocacionM2)} el 
 ${hayPrecio ? `      <p class="chico" style="margin-top:.75rem">Precio por m² de placa, sin colocación. Venta mínima: ${num(C.minimoM2, 0)} m². Mismo precio en efectivo y transferencia. Trabajamos en AMBA y enviamos a todo el país, con costo según la zona. Precio de referencia, sujeto a cambios.</p>
 ` : ""}      <div class="fila-acciones" style="margin-top:1.5rem">
         <a class="btn btn--primario" href="/productos.html?modelo=${m.id}#medir">Calcular cuántas necesito</a>
-        <a class="btn btn--borde" data-wa="¡Hola Placas Rizo! Quiero consultar por la placa ${m.nombre}." href="https://wa.me/${WA}">Consultar por WhatsApp</a>
+        <a class="btn btn--wa" data-wa="¡Hola Placas Rizo! Quiero consultar por la placa ${m.nombre}." href="https://wa.me/${WA}">Consultar por WhatsApp</a>
       </div>
     </div>
   </section>
@@ -162,7 +162,7 @@ ${otros.map((o) => `        <a class="modelo" href="/modelos/${o.id}.html">
       <h2>¿Te gusta la placa ${m.nombre}? Pedí tu presupuesto</h2>
       <div class="fila-acciones" style="margin-top:0">
         <a class="btn btn--blanco" href="/productos.html?modelo=${m.id}#medir">Cotizar ahora</a>
-        <a class="btn btn--borde" data-wa="¡Hola Placas Rizo! Quiero un presupuesto de placas ${m.nombre}." href="https://wa.me/${WA}">Consultar por WhatsApp</a>
+        <a class="btn btn--wa" data-wa="¡Hola Placas Rizo! Quiero un presupuesto de placas ${m.nombre}." href="https://wa.me/${WA}">Consultar por WhatsApp</a>
       </div>
     </div>
   </section>
