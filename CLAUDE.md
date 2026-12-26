@@ -32,7 +32,8 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   3 Enviar). No viene ninguna placa elegida: al tocar una se abre el panel de medidas (`#medir`, con el dibujo
   de la pared). En el celular, al elegir una placa se ocultan las demás: queda la elegida (en horizontal), un botón "Cambiar de placa" que vuelve a mostrarlas y el panel debajo; en
   pantallas de 900 px o más va en la columna derecha fija, con el total y "Siguiente" fijos al pie.
-  Cada pared es una línea del pedido; al salir del paso 1 se guarda o se actualiza. Cada paso
+  Cada pared es una línea del pedido; al salir del paso 1 se guarda o se actualiza. En el paso 1, "+ Sumar otra pared"
+  (al pie del panel) la guarda y abre otra con la misma placa, y arriba de las placas se listan las paredes ya cargadas. Cada paso
   hace `history.pushState` (`#paso-N`), así la flecha atrás del navegador vuelve un paso. Pedido, paso y
   extras se guardan en `localStorage` (clave `placasrizo-pedido-v5`).
   El público es mayormente de 40 años para arriba: letra de 18 px, campos y botones de 56 px, textos simples.

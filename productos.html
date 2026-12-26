@@ -81,7 +81,12 @@
           <section class="coti__paso" data-paso="1" aria-labelledby="t1">
             <p class="coti__num">Paso 1 de 3</p>
             <h2 id="t1" tabindex="-1">¿Qué modelo te gusta?</h2>
-            <p class="coti__ayuda">Tocá una placa para elegirla y cargá las medidas de tu pared. Al final podés sumar otras paredes u otros modelos.</p>
+            <p class="coti__ayuda">Tocá una placa para elegirla y cargá las medidas de tu pared. Si tenés varias paredes, las cargás una por una con “Sumar otra pared”.</p>
+            <!-- Paredes ya guardadas en el pedido (las arma cotizador.js) -->
+            <div class="paredes" id="paredes" hidden>
+              <h3 class="paredes__titulo">Paredes cargadas</h3>
+              <ul class="lineas" id="paredes-lista"></ul>
+            </div>
             <div class="selector" id="selector" role="radiogroup" aria-labelledby="t1"></div>
             <p class="coti__error" id="error-modelo" role="alert"></p>
 
@@ -154,6 +159,7 @@
                 <p class="escena__nota">Vista aproximada. La silueta mide 1,70 m para que tengas escala.</p>
                 <p class="escena__res" id="res-num" aria-live="polite"></p>
               </div>
+              <button type="button" class="btn btn--borde btn--ancho otra-pared" id="otra-pared">+ Sumar otra pared</button>
               <!-- Solo en pantallas grandes: total y Siguiente fijos al pie de la columna derecha -->
               <div class="panel-medidas__pie">
                 <p class="panel-medidas__total" id="mini-panel" aria-hidden="true"></p>

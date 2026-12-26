@@ -391,6 +391,7 @@
       out.t2modelo.textContent = "Placa elegida: " + m.nombre + " (" + medida(m) + ", " + precioTxt(m) + ").";
     }
     ubicarPanel();
+    renderParedes();
 
     if (r.placas) {
       out.num.textContent = "Necesitás " + fmt.num(r.placas) + " placas" +
@@ -476,13 +477,64 @@
       cargarCampos(est.pedido[est.actual]);
       irA(1, { alPanel: true });
     } else if (qu) {
-      var i = +qu.getAttribute("data-quitar");
-      est.pedido.splice(i, 1);
-      if (est.actual === i) { est.actual = null; limpiarCampos(); }
-      else if (est.actual !== null && est.actual > i) est.actual--;
-      actualizar();
+      quitarPared(+qu.getAttribute("data-quitar"));
       renderPedido();
     }
+  });
+  function quitarPared(i) {
+    est.pedido.splice(i, 1);
+    if (est.actual === i) { est.actual = null; limpiarCampos(); }
+    else if (est.actual !== null && est.actual > i) est.actual--;
+    actualizar();
+  }
+
+  /* ---------------- Varias paredes desde el paso 1 ---------------- */
+  // Arriba de las placas, las paredes ya guardadas (menos la que se está cargando), para que se vea
+  // desde el principio que se pueden cargar varias. El panel dice qué número de pared es.
+  var paredes = $("#paredes"), paredesLista = $("#paredes-lista"), tMedidas = $("#t-medidas");
+  function renderParedes() {
+    var otras = [];
+    est.pedido.forEach(function (l, i) { if (i !== est.actual) otras.push(i); });
+    paredes.hidden = !otras.length;
+    paredesLista.innerHTML = otras.map(function (i) {
+      var l = est.pedido[i], m = porId[l.id];
+      return '<li class="linea">' +
+        '<img src="' + img(m) + '" alt="" width="64" height="64">' +
+        '<div class="linea__texto"><b>Pared ' + (i + 1) + ": " + esc(m.nombre) + "</b>" +
+        "<small>" + textoPared(l) + " · " + fmt.num(l.placas) + " placas</small></div>" +
+        '<div class="linea__acciones">' +
+        '<button type="button" class="btn-texto" data-editar="' + i + '">Cambiar</button>' +
+        '<button type="button" class="btn-texto btn-texto--quitar" data-quitar="' + i + '">Quitar</button>' +
+        "</div></li>";
+    }).join("");
+    var n = est.actual !== null ? est.actual + 1 : est.pedido.length + 1;
+    tMedidas.textContent = n > 1 ? "¿Cuánto mide la pared " + n + "?" : "¿Cuánto mide la pared?";
+  }
+  paredesLista.addEventListener("click", function (e) {
+    var ed = e.target.closest("[data-editar]"), qu = e.target.closest("[data-quitar]");
+    if (ed) {
+      confirmarPared();   // la que se estaba cargando queda guardada si está completa
+      est.actual = +ed.getAttribute("data-editar");
+      cargarCampos(est.pedido[est.actual]);
+      eligiendo = false;
+      out.error.textContent = "";
+      actualizar();
+      verPanel();
+      tMedidas.focus({ preventScroll: true });
+    } else if (qu) {
+      quitarPared(+qu.getAttribute("data-quitar"));
+    }
+  });
+  // Guarda la pared y abre una nueva con la misma placa (se cambia con "Cambiar de placa").
+  $("#otra-pared").addEventListener("click", function () {
+    if (!validarMedidas()) return;
+    confirmarPared();
+    est.actual = null;
+    limpiarCampos();
+    out.error.textContent = "";
+    actualizar();
+    verPanel();
+    tMedidas.focus({ preventScroll: true });
   });
 
   btn.sumar.addEventListener("click", function () {
