@@ -80,6 +80,7 @@
   selector.addEventListener("change", function (e) {
     if (e.target.name !== "modelo") return;
     est.modelo = e.target.value;
+    eligiendo = false;
     errorModelo.textContent = "";
     actualizar();
     verPanel();
@@ -89,9 +90,42 @@
   // Celular: el panel va dentro de la grilla, justo después de la última placa de la fila elegida.
   // Pantallas grandes: en la columna derecha. Solo se mueve si cambia de lugar (si no, se perdería
   // el foco del campo y se cerraría el teclado del celular).
+  // En el celular, con una placa elegida se ocultan las demás (quedan la elegida, "Cambiar de placa"
+  // y el panel), así no hay que bajar por las 15 placas. "eligiendo" = la lista completa a la vista.
+  var eligiendo = false;
+  var btnCambiar = document.createElement("button");
+  btnCambiar.type = "button";
+  btnCambiar.className = "btn btn--borde btn--ancho cambiar-placa";
+  btnCambiar.textContent = "Cambiar de placa";
+  btnCambiar.addEventListener("click", function () {
+    eligiendo = true;
+    ubicarPanel();
+    var t = $("#t1");
+    window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 84, behavior: sinMovimiento.matches ? "auto" : "smooth" });
+    var elegida = $("#m-" + est.modelo);
+    if (elegida) elegida.focus({ preventScroll: true });
+  });
+  // Si con la lista abierta vuelven a tocar la misma placa, no hay "change": cerrar igual.
+  selector.addEventListener("click", function (e) {
+    var label = e.target.closest ? e.target.closest(".opcion label") : null;
+    if (!label || !eligiendo) return;
+    var radio = $("#" + label.getAttribute("for"));
+    if (radio && radio.checked) { eligiendo = false; ubicarPanel(); verPanel(); }
+  });
+
   function ubicarPanel() {
-    panel.hidden = !est.modelo || est.paso !== 1;
-    if (panel.hidden) return;
+    var achicar = movil.matches && !!est.modelo && est.paso === 1 && !eligiendo;
+    selector.classList.toggle("selector--elegido", achicar);
+    $$(".opcion", selector).forEach(function (o) { o.classList.toggle("opcion--elegida", achicar && o.firstChild.value === est.modelo); });
+    panel.hidden = !est.modelo || est.paso !== 1 || (movil.matches && eligiendo);
+    if (panel.hidden) { if (btnCambiar.parentNode) btnCambiar.parentNode.removeChild(btnCambiar); return; }
+    if (achicar) {
+      var tarjeta = $("#m-" + est.modelo).parentNode;
+      if (tarjeta.nextSibling !== btnCambiar) selector.insertBefore(btnCambiar, tarjeta.nextSibling);
+      if (btnCambiar.nextSibling !== panel) selector.insertBefore(panel, btnCambiar.nextSibling);
+      return;
+    }
+    if (btnCambiar.parentNode) btnCambiar.parentNode.removeChild(btnCambiar);
     if (movil.matches) {
       var opciones = $$(".opcion", selector);
       var i = opciones.indexOf($("#m-" + est.modelo).parentNode);
@@ -103,7 +137,7 @@
       slotPanel.appendChild(panel);
     }
   }
-  // Después de elegir una placa: en el celular, bajar hasta la placa con el panel abierto abajo;
+  // Después de elegir una placa: en el celular, bajar hasta la placa (ya sola) con el panel abierto abajo;
   // en pantallas grandes, bajar lo justo para que la columna derecha quede fija (así el total y
   // Siguiente quedan a la vista) y mostrar el panel desde arriba.
   function verPanel() {
@@ -338,6 +372,9 @@
   }
 
   function actualizar() {
+    // Si colocamos nosotros, llevamos los materiales: la pregunta no va (y "disabled" la saca del formulario).
+    var fsMateriales = $("#pregunta-materiales");
+    fsMateriales.hidden = fsMateriales.disabled = valor("colocacion") === "sí";
     var r = calcular();
     ultimo = r;
     var m = r.m;
@@ -553,7 +590,7 @@
     }
     r.push("");
     r.push("Colocación: " + (valor("colocacion") === "sí" ? "sí, que la hagan ustedes" : "no, las coloco yo"));
-    r.push("Pegamento y sellajuntas: " + (valor("materiales") === "sí" ? "sí" : "no"));
+    if (valor("colocacion") !== "sí") r.push("Pegamento y sellajuntas: " + (valor("materiales") === "sí" ? "sí" : "no"));
     if (valor("entrega")) r.push("Entrega: " + valor("entrega"));
     var loc = form.localidad.value.trim(), nombre = form.nombre.value.trim();
     if (loc) r.push("Localidad: " + loc);

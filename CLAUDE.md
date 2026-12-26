@@ -30,7 +30,7 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   `data-anio`, calculadora rápida de la portada. Expone globales `linkWhatsApp`, `fmt`, `leerNumero`.
 - `js/cotizador.js`: solo en `productos.html`. Cotizador **paso a paso** (1 Modelo y medidas → 2 Extras →
   3 Enviar). No viene ninguna placa elegida: al tocar una se abre el panel de medidas (`#medir`, con el dibujo
-  de la pared). En el celular el panel se inserta en la grilla debajo de la fila de la placa elegida; en
+  de la pared). En el celular, al elegir una placa se ocultan las demás: queda la elegida (en horizontal), un botón "Cambiar de placa" que vuelve a mostrarlas y el panel debajo; en
   pantallas de 900 px o más va en la columna derecha fija, con el total y "Siguiente" fijos al pie.
   Cada pared es una línea del pedido; al salir del paso 1 se guarda o se actualiza. Cada paso
   hace `history.pushState` (`#paso-N`), así la flecha atrás del navegador vuelve un paso. Pedido, paso y

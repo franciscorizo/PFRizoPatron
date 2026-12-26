@@ -170,12 +170,13 @@
             <fieldset class="pregunta">
               <legend>¿Querés que te las coloquemos?</legend>
               <div class="elecciones">
-                <label class="eleccion"><input type="radio" name="colocacion" value="sí"><span><b>Sí, colóquenlas ustedes</b><small id="precio-colocacion"></small></span></label>
+                <label class="eleccion"><input type="radio" name="colocacion" value="sí"><span><b>Sí, colóquenlas ustedes</b><small id="precio-colocacion"></small><small>Llevamos el pegamento y el sellajuntas.</small></span></label>
                 <label class="eleccion"><input type="radio" name="colocacion" value="no" checked><span><b>No, las coloco yo</b><small>Te explicamos cómo.</small></span></label>
               </div>
             </fieldset>
 
-            <fieldset class="pregunta">
+            <!-- Solo si las colocan ellos: cuando colocamos nosotros, llevamos el pegamento y el sellajuntas -->
+            <fieldset class="pregunta" id="pregunta-materiales">
               <legend>¿Necesitás pegamento y sellajuntas?</legend>
               <div class="elecciones">
                 <label class="eleccion"><input type="radio" name="materiales" value="sí"><span><b>Sí, los necesito</b><small>Te los cotizamos con el pedido.</small></span></label>

@@ -11,12 +11,12 @@
 
 ## 2. Datos del dueño
 - [x] ~~Fotos de trabajos~~ (6 en Nosotros; faltan fotos de paredes terminadas con buena luz).
-- [ ] ¿Qué modelo es cada foto de trabajo? (para las tarjetas con foto colocada).
-- [ ] Garantía: cuánto dura y qué cubre.
+- [x] ~~Modelo de cada foto de trabajo~~: Travertino, Ondas, Mar del Plata, Bariloche y Alicante (en los pies de foto de Nosotros).
+- [ ] Garantía: 10 años (dicho por el dueño). Falta qué cubre (placas, colocación o ambas), si vale cuando coloca el cliente y qué queda afuera.
 - [x] ~~Zonas~~: AMBA; la colocación cuesta lo mismo en cualquier zona. El **envío** se cotiza según la distancia a la fábrica.
 - [x] ~~Horario~~: todos los días de 8 a 18 h.
 - [ ] Historia de la fábrica: por ahora no se publica.
-- [ ] Cómo se colocan: pasos, pegamento que recomiendan y rinde por m² (hoy "Cómo funcionan" tiene una versión general).
+- [ ] Cómo se colocan: el dueño tiene que revisar el borrador de 7 pasos (tipo de pegamento, rinde por m², juntas alternadas o no, sellador). Se corta con serrucho o cutter.
 - [ ] Confirmar "desde 2014".
 - [ ] Reseñas reales de clientes (ver punto 4).
 - [ ] Revisar los 3 artículos de Consejos antes de publicar.
@@ -24,7 +24,8 @@
 ## 3. Por mejorar
 - [x] ~~Página Nosotros aparte~~ (Contacto quedó solo para contacto).
 - [x] ~~Botones − y + en las medidas del cotizador~~.
-- [ ] Tarjetas de modelos con la foto colocada al pasar el mouse: probar cuando sepamos qué modelo es cada foto. Si queda mal, se descarta.
+- [x] ~~Botones de WhatsApp en verde~~ en los cierres de todas las páginas.
+- [ ] Tarjetas de modelos con la foto colocada al pasar el mouse: hay fotos de 5 de los 15 modelos; esperar a tener más. Si queda mal, se descarta.
 - [x] ~~Unificar estilos~~: tarjetas en Cómo funcionan, Contacto y fichas ("Otros modelos" con precio).
 - [x] ~~Accesibilidad~~: contraste de cobre, rojo de error y verde de WhatsApp corregidos; menú que no se desborda entre 880 y 1100 px.
 - [x] ~~Velocidad~~: fuente más liviana (solo los anchos que se usan), fotos de trabajos en webp de 5 a 100 KB.
