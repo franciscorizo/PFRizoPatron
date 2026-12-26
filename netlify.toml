@@ -14,7 +14,7 @@
   status = 301
 [[redirects]]
   from = "/pages/sobrenosotros.html"
-  to = "/contacto.html#nosotros"
+  to = "/nosotros.html"
   status = 301
 [[redirects]]
   from = "/pages/contacto.html"

@@ -47,7 +47,11 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   `img/texturas/<id>.webp` es la misma foto recortada a la proporción `ancho:alto` de la placa
   (480 px de ancho); la usa el dibujo de la pared del cotizador. **Si cambia la medida de un
   modelo, hay que regenerar su textura** o el dibujo deforma la foto.
-- `contacto.html`: formulario de Netlify Forms (`data-netlify="true"`, honeypot `bot-field`)
+- `nosotros.html`: quiénes somos, qué hacemos y fotos de trabajos (`img/obras/<nombre>-600|1200.webp`). Las fotos
+  originales que pasa el dueño quedan en `img/Trabajos/` (sin publicar en el repo).
+- `consejos.html` + `consejos/<slug>.html`: artículos para SEO (JSON-LD `Article` + `BreadcrumbList`). Al sumar uno,
+  agregarlo al índice de `consejos.html` y a `sitemap.xml`. Los textos los tiene que revisar el dueño.
+- `contacto.html`: solo contacto (la parte de "nosotros" pasó a `nosotros.html`). Formulario de Netlify Forms (`data-netlify="true"`, honeypot `bot-field`)
   que redirige a `gracias.html`. Solo funciona en Netlify, no en local.
 - `netlify.toml`: redirecciones 301 desde las URLs del sitio viejo (`/pages/*.html`) y headers de caché.
 
@@ -64,8 +68,9 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
 
 ## Cosas frágiles / qué NO hacer
 
-- **Header y footer están copiados en las 21 páginas** (6 sueltas + 15 de `modelos/`, no hay includes). Un cambio en el
-  menú, el logo o el footer hay que repetirlo en todos los `.html`.
+- **Header y footer están copiados en las 26 páginas** (8 sueltas + 3 de `consejos/` + 15 de `modelos/`, no hay includes). Un cambio en el
+  menú, el logo o el footer hay que repetirlo en todos los `.html`. El menú tiene 5 opciones y pasa a hamburguesa
+  debajo de 960 px; entre 961 y 1100 px el botón de WhatsApp del header queda solo con el ícono.
 - **El texto "15 modelos"** está escrito a mano en `index.html` (meta y bajada). Si se agrega
   o saca un modelo en `catalogo.js`, actualizarlo, junto con el índice "Fichas de cada modelo" de
   `productos.html`, la ficha en `modelos/` y `sitemap.xml`.
@@ -76,10 +81,12 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   `index.html`, `contacto.html` y los footers. Cambiarlos en todos lados.
 - **Precios** (actualizados por el dueño el 14/12/2026): `precioM2` por modelo en `catalogo.js` es por m² de placa,
   sin colocación; `colocacionM2` ($10.000) y `minimoM2` (1 m² por modelo). Mismo precio en efectivo y transferencia.
-  El envío se cotiza según la zona y el mayorista es solo un link de consulta por WhatsApp. Los precios también están
+  El envío se cotiza según la distancia a la fábrica (confirmado 26/12/2026) y el mayorista es solo un link de consulta por WhatsApp. Los precios también están
   escritos a mano en las preguntas de precio de `index.html` y `placas-antihumedad.html` (texto y JSON-LD) y en
   las metas "desde $13.000": si cambian, actualizarlos ahí y regenerar las fichas.
-- **Datos sin confirmar**: zonas de envío y colocación, horarios, garantía. No inventar condiciones: preguntar al dueño.
+- **Horario**: todos los días de 8 a 18 h (confirmado 26/12/2026; está en `contacto.html`, `nosotros.html`, portada con su JSON-LD y el paso 3 del cotizador).
+  La colocación cuesta lo mismo en todo el AMBA.
+- **Datos sin confirmar**: garantía (qué cubre y cuánto dura), pasos de colocación y rinde del pegamento. No inventar condiciones: preguntar al dueño.
 - Si cambia la forma de los datos del pedido en `localStorage`, subir la versión de la clave
   (`-v2`) para no romper pedidos guardados.
 - No agregar Bootstrap, jQuery, npm ni un paso de build: el sitio viejo los tenía y se sacaron a propósito.

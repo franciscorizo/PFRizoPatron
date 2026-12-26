@@ -35,7 +35,7 @@ C.modelos.forEach((m, i) => {
   const plata = (n) => "$" + Math.round(n).toLocaleString("es-AR");
   const hayPrecio = typeof m.precioM2 === "number";
   const precio = hayPrecio ? plata(m.precioM2) + " el m²" : "Consultar";
-  const precioCorto = (o) => typeof o.precioM2 === "number" ? " · " + plata(o.precioM2) + "/m²" : "";
+  const precioCorto = (o) => typeof o.precioM2 === "number" ? plata(o.precioM2) + " <small>el m²</small>" : "Consultar";
   const costoEjemplo = hayPrecio ? Math.max(ejemplo * area, C.minimoM2) * m.precioM2 : 0;
   const titulo = `Placa antihumedad ${m.nombre} ${medida(m)} | Placas Rizo`;
   const desc = `Revestimiento de yeso ${m.nombre} (${medida(m)}) para paredes con humedad: ${num(porM2, 1)} placas por m²${hayPrecio ? ", " + plata(m.precioM2) + " el m²" : ""}. Fábrica en Berazategui.`;
@@ -150,7 +150,7 @@ ${m.usos.map((u) => `          <li>${u}</li>`).join("\n")}
       <div class="modelos">
 ${otros.map((o) => `        <a class="modelo" href="/modelos/${o.id}.html">
           <div class="modelo__img"><img src="/img/productos/${o.id}.webp" width="600" height="600" alt="Placa antihumedad modelo ${o.nombre}" loading="lazy"></div>
-          <h3>${o.nombre}</h3><p>${medida(o)}${precioCorto(o)}</p>
+          <div class="modelo__cuerpo"><h3>${o.nombre}</h3><p>${medida(o)}</p><span class="modelo__pie"><span class="modelo__precio">${precioCorto(o)}</span><span class="modelo__ver">Ver modelo →</span></span></div>
         </a>`).join("\n")}
       </div>
       <div class="fila-acciones"><a class="btn btn--borde" href="/productos.html">Ver los ${C.modelos.length} modelos</a></div>

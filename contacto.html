@@ -21,7 +21,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Montserrat:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
@@ -38,6 +38,7 @@
           <li><a href="/">Inicio</a></li>
           <li><a href="/productos.html">Modelos y precios</a></li>
           <li><a href="/placas-antihumedad.html">Cómo funcionan</a></li>
+          <li><a href="/nosotros.html">Nosotros</a></li>
           <li><a href="/contacto.html" aria-current="page">Contacto</a></li>
         </ul>
       </nav>
@@ -68,11 +69,13 @@
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Fábrica: Calle 137 n.º 1053, entre 10 y 11, Berazategui, Buenos Aires</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg><span>Instagram: <a href="https://www.instagram.com/placas_rizo/" target="_blank" rel="noopener">@placas_rizo</a></span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg><span>Facebook: <a href="https://www.facebook.com/placasrizo" target="_blank" rel="noopener">Placas Rizo</a></span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Horario de atención: de 8 a 18 h</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Horario: todos los días, de 8 a 18 h</span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Medios de pago: efectivo o transferencia, al mismo precio</span></li>
       </ul>
 
+      <div class="tarjeta">
       <h2 style="font-size:1.5rem">Dejanos tu consulta</h2>
+      <p class="chico">Si preferís que te escribamos nosotros, completá esto y te respondemos a la brevedad.</p>
       <form name="contacto" method="POST" action="/gracias.html" data-netlify="true" netlify-honeypot="bot-field" class="grilla-form">
         <input type="hidden" name="form-name" value="contacto">
         <p class="oculto"><label>No completar: <input name="bot-field"></label></p>
@@ -82,18 +85,14 @@
         <div class="campo completo"><label for="c-msg">Consulta</label><textarea id="c-msg" name="mensaje" placeholder="Ej: Tengo una pared de 5 × 2,5 m con humedad abajo. ¿Qué modelo me recomiendan?" required></textarea></div>
         <div class="completo"><button class="btn btn--primario" type="submit">Enviar consulta</button></div>
       </form>
+      </div>
     </div>
     <div>
       <div class="mapa">
         <iframe title="Mapa de la fábrica Placas Rizo en Berazategui" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=-34.7648805,-58.2233783&amp;z=16&amp;output=embed"></iframe>
       </div>
       <p style="margin-top:1rem"><a href="https://maps.app.goo.gl/SZNHYK65cTe9urZj6" target="_blank" rel="noopener">Abrir en Google Maps</a></p>
-
-      <section id="nosotros" style="margin-top:2.5rem">
-        <h2 style="font-size:1.5rem">Sobre nosotros</h2>
-        <p>Somos una fábrica familiar de placas antihumedad en Berazategui, desde 2014. Hacemos las placas, las llevamos a tu casa y, si querés, las colocamos.</p>
-        <p>Trabajamos para que la humedad deje de ser un problema en tu casa: con un producto a buen precio, entregas cumplidas y una colocación prolija con garantía.</p>
-      </section>
+      <p>¿Querés saber quiénes somos y ver trabajos nuestros? <a href="/nosotros.html">Conocé la fábrica</a>.</p>
     </div>
   </section>
 </main>
@@ -111,6 +110,8 @@
           <ul>
             <li><a href="/productos.html">Modelos y precios</a></li>
             <li><a href="/placas-antihumedad.html">Cómo funcionan</a></li>
+            <li><a href="/consejos.html">Consejos</a></li>
+            <li><a href="/nosotros.html">Nosotros</a></li>
             <li><a href="/contacto.html">Contacto</a></li>
           </ul>
         </div>

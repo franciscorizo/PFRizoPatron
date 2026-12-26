@@ -4,3 +4,6 @@ Thumbs.db
 .env
 .env.*
 .playwright-mcp/
+
+# Fotos originales que pasa el dueño (en el sitio van los .webp de img/obras/)
+img/Trabajos/

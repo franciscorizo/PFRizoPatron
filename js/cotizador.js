@@ -147,6 +147,40 @@
     el.addEventListener("input", function () { out.error.textContent = ""; actualizar(); });
   });
 
+  /* ---------------- Botones − y + ---------------- */
+  // Para quien se maneja mejor tocando que escribiendo: cada toque suma o resta un "step"
+  // del campo (10 cm en metros, 1 placa en cantidad). El número se puede seguir escribiendo.
+  [f.ancho, f.alto, f.vAncho, f.vAlto, f.cantidad].forEach(function (el) {
+    var caja = el.parentNode;  // .unidad
+    var pasador = document.createElement("div");
+    pasador.className = "pasador";
+    caja.parentNode.insertBefore(pasador, caja);
+    // "Sumar 10 cm al ancho de la pared" / "Sumar 1 placa"
+    var a = el.id === "cantidad" ? " 1 placa" : " 10 cm al " + $("label[for='" + el.id + "']").textContent.toLowerCase();
+    pasador.appendChild(botonPaso(el, -1, "Restar" + a));
+    pasador.appendChild(caja);
+    pasador.appendChild(botonPaso(el, 1, "Sumar" + a));
+  });
+  function botonPaso(el, signo, etiqueta) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "pasador__btn";
+    b.setAttribute("aria-label", etiqueta);
+    b.innerHTML = '<span aria-hidden="true">' + (signo < 0 ? "−" : "+") + "</span>";
+    b.addEventListener("click", function () {
+      var paso = parseFloat(el.step) || 1;
+      var min = el.id === "cantidad" ? 1 : paso;
+      var v = leerNumero(el);
+      if (!v && signo < 0) return;
+      // Vacío + "+": arranca en 1 (metro o placa). Si no, redondea al paso: 2,63 + 0,1 = 2,7.
+      var n = v ? Math.round((v + signo * paso) / paso) * paso : 1;
+      n = Math.max(min, Math.round(n * 100) / 100);
+      el.value = String(n);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    return b;
+  }
+
   function calcularBase() {
     var m = porId[est.modelo];
     if (!m) return { m: null, placas: 0 };
