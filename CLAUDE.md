@@ -36,6 +36,8 @@ No hay build, ni dependencias, ni tests, ni linter. `netlify.toml` publica la ra
   (al pie del panel) la guarda y abre otra con la misma placa, y arriba de las placas se listan las paredes ya cargadas. Cada paso
   hace `history.pushState` (`#paso-N`), así la flecha atrás del navegador vuelve un paso. Pedido, paso y
   extras se guardan en `localStorage` (clave `placasrizo-pedido-v5`).
+  **La cantidad de placas no se le muestra al cliente** (pedido del dueño: si después hacen falta más, genera
+  problemas): en pantalla solo medidas y precios; la cantidad va solo en el mensaje de WhatsApp.
   El público es mayormente de 40 años para arriba: letra de 18 px, campos y botones de 56 px, textos simples.
   Su CSS es **mobile first** (base = celular, `min-width` para pantallas grandes); el resto del sitio todavía usa `max-width`.
 - `css/styles.css`: una sola hoja; variables de diseño en `:root`. Paleta de marca: `--marron` (#2B180C)

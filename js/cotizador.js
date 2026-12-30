@@ -51,7 +51,7 @@
   var panel = $("#medir"), slotPanel = $("#slot-panel"), vista = $(".coti__vista");
   var vistaVacia = $("#vista-vacia"), vistaModelo = $("#vista-modelo"), errorModelo = $("#error-modelo");
   var out = {
-    num: $("#res-num"), nombre: $("#res-modelo"), desc: $("#res-desc"), ficha: $("#res-ficha"), vistaImg: $("#vista-img"),
+    nombre: $("#res-modelo"), desc: $("#res-desc"), ficha: $("#res-ficha"), vistaImg: $("#vista-img"),
     vacia: $("#escena-vacia"), cotaA: $("#cota-ancho"), cotaH: $("#cota-alto"), resumen: $("#resumen"), mini: $("#mini"),
     error: $("#error-medidas"), miniPanel: $("#mini-panel"), t2modelo: $("#t2-modelo"), lineas: $("#lineas"), msg: $("#form-msg")
   };
@@ -393,13 +393,6 @@
     ubicarPanel();
     renderParedes();
 
-    if (r.placas) {
-      out.num.textContent = "Necesitás " + fmt.num(r.placas) + " placas" +
-        (r.minimo ? " (venta mínima: " + fmt.num(C.minimoM2) + " m²)."
-          : est.modo === "medidas" ? " para cubrir " + fmt.num(r.m2, 2) + " m², con 10% extra por cortes." : ".");
-    } else {
-      out.num.textContent = "";
-    }
     notaVentanal(r);
     dibujar(r);
     renderResumen();
@@ -417,7 +410,7 @@
     var html = "<h3>Tu presupuesto</h3><ul>";
     lista.forEach(function (l, i) {
       var mm = porId[l.id];
-      html += "<li><span>Pared " + (i + 1) + ": " + esc(mm.nombre) + " <small>" + fmt.num(l.placas) + " placas</small></span><span>" +
+      html += "<li><span>Pared " + (i + 1) + ": " + esc(mm.nombre) + " <small>" + textoPared(l) + "</small></span><span>" +
         (conPrecio(mm) ? fmt.plata(costoPlacas(mm, l.placas)) : "A cotizar") + "</span></li>";
     });
     if (t.colocacion) html += "<li><span>Colocación <small>" + fmt.num(t.m2, 2) + " m²</small></span><span>" + fmt.plata(t.colocacion) + "</span></li>";
@@ -433,7 +426,9 @@
     if (!lista.length) {
       out.mini.innerHTML = r.m ? "<b>" + esc(r.m.nombre) + "</b> · " + precioTxt(r.m) : "Elegí una placa para empezar";
     } else {
-      out.mini.innerHTML = "<b>" + fmt.num(t.placas) + " placas</b>" + (t.completo ? " · Total <b>" + fmt.plata(t.total) + "</b>" : "");
+      // Sin cantidad de placas a la vista: la calcula el sitio, pero la confirma el dueño (va solo en el mensaje).
+      out.mini.innerHTML = t.completo ? "Total estimado <b>" + fmt.plata(t.total) + "</b>"
+        : "<b>" + lista.length + (lista.length === 1 ? " pared" : " paredes") + "</b> · Precio a consultar";
     }
     // Pie del panel en pantallas grandes: solo cuando ya hay medidas cargadas.
     out.miniPanel.innerHTML = r.placas ? out.mini.innerHTML : "";
@@ -450,19 +445,19 @@
           '<img src="' + img(m) + '" alt="" width="64" height="64">' +
           '<div class="linea__texto"><b>Pared ' + (i + 1) + ": " + m.nombre + "</b>" +
           "<small>" + textoPared(l) + "</small>" +
-          "<small>" + fmt.num(l.placas) + " placas de " + medida(m) + (conPrecio(m) ? " · " + fmt.plata(costoPlacas(m, l.placas)) : "") + "</small></div>" +
+          "<small>Placa de " + medida(m) + (conPrecio(m) ? " · " + fmt.plata(costoPlacas(m, l.placas)) : "") + "</small></div>" +
           '<div class="linea__acciones">' +
           '<button type="button" class="btn-texto" data-editar="' + i + '">Cambiar</button>' +
           '<button type="button" class="btn-texto btn-texto--quitar" data-quitar="' + i + '">Quitar</button>' +
           "</div></li>";
       }).join("") +
         (t.completo
-          ? '<li class="lineas__sub"><span>Placas (' + fmt.num(t.placas) + ")</span><span>" + fmt.plata(t.plata) + "</span></li>" +
+          ? '<li class="lineas__sub"><span>Placas</span><span>' + fmt.plata(t.plata) + "</span></li>" +
             (t.colocacion ? '<li class="lineas__sub"><span>Colocación (' + fmt.num(t.m2, 2) + " m²)</span><span>" + fmt.plata(t.colocacion) + "</span></li>" : "") +
             '<li class="lineas__sub">' + filaEntrega() + "</li>" +
             '<li class="lineas__total"><span>Total estimado</span><span>' + fmt.plata(t.total) + "</span></li>" +
             '<li class="lineas__nota">Precio de referencia, sujeto a cambios.</li>'
-          : '<li class="lineas__total"><span>Total</span><span>' + fmt.num(t.placas) + " placas</span></li>");
+          : '<li class="lineas__total"><span>Total</span><span>A cotizar</span></li>');
     }
     btn.wa.disabled = !est.pedido.length;
     btn.form.disabled = !est.pedido.length;
@@ -501,7 +496,7 @@
       return '<li class="linea">' +
         '<img src="' + img(m) + '" alt="" width="64" height="64">' +
         '<div class="linea__texto"><b>Pared ' + (i + 1) + ": " + esc(m.nombre) + "</b>" +
-        "<small>" + textoPared(l) + " · " + fmt.num(l.placas) + " placas</small></div>" +
+        "<small>" + textoPared(l) + "</small></div>" +
         '<div class="linea__acciones">' +
         '<button type="button" class="btn-texto" data-editar="' + i + '">Cambiar</button>' +
         '<button type="button" class="btn-texto btn-texto--quitar" data-quitar="' + i + '">Quitar</button>' +
